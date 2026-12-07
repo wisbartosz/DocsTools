@@ -13,8 +13,8 @@ Google.
 
 - Klucz API Gemini i wybrany model zapisują się w ustawieniach użytkownika Apps Script
   na Twoim koncie Google. Nie widzi ich autor ani inne osoby z dostępem do dokumentu.
-- Link do folderu ze źródłami i ustawienia dokumentu zapisują się we właściwościach
-  dokumentu.
+- Link do folderu ze źródłami, ustawienia dokumentu i ostatni wynik porównania
+  „Cel i wnioski” zapisują się we właściwościach dokumentu.
 - Teksty wyciągnięte ze źródeł zapisują się na Twoim Dysku Google, w folderze
   `PDZ – dane` wewnątrz folderu ze źródłami.
 
@@ -22,7 +22,9 @@ Google.
 
 - Gdy korzystasz z funkcji AI (np. asystenta), do Google Gemini API trafiają Twoje
   pytanie, wcześniejsza część rozmowy, dołączony fragment pracy oraz – w trybie „Ze źródłami” –
-  teksty zaznaczonych źródeł. Zapytanie jest wysyłane Twoim kluczem API, więc
+  teksty zaznaczonych źródeł. Porównanie „Cel i wnioski” wysyła tekst Wstępu (albo rozdziału
+  z celem pracy), tekst Zakończenia i jedną linię ze strony tytułowej uznaną za tytuł – panel
+  pokazuje ją przed wysłaniem. Zapytanie jest wysyłane Twoim kluczem API, więc
   obowiązują Cię warunki Google dla Gemini API. Na darmowym planie Google może
   wykorzystywać te treści do ulepszania swoich usług. Przybornik przypomina o tym przy
   pierwszym użyciu AI.
@@ -62,7 +64,8 @@ account.
 - Your Gemini API key and chosen model are stored in Apps Script user properties in your
   Google account. Neither the author nor other people with access to the document can
   see them.
-- The sources folder link and document settings are stored in the document properties.
+- The sources folder link, document settings and the last "Aims and conclusions" result are
+  stored in the document properties.
 - Text extracted from your sources is saved in your Google Drive, in the `PDZ – dane`
   folder inside your sources folder.
 
@@ -70,8 +73,10 @@ account.
 
 - When you use AI features (such as the assistant), your question, the earlier part of the
   conversation, an attached passage of your thesis and – in the "From sources" mode – the text of
-  the selected sources are sent to the Google Gemini API using your own API key, so Google's
-  Gemini API terms apply to you. On the free tier Google may use this content to improve
+  the selected sources are sent to the Google Gemini API. The "Aims and conclusions" comparison
+  sends the text of the Introduction (or the chapter with the aim), the Conclusion and one line
+  from the title page taken as the title – the panel shows that line before sending. Requests
+  use your own API key, so Google's Gemini API terms apply to you. On the free tier Google may use this content to improve
   its services. The toolkit reminds you about this the first time you use AI.
 - The author only receives what you send yourself with "Send feedback": your message,
   your email address (if you give one) and technical details: toolkit version, language,

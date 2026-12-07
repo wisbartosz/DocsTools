@@ -95,6 +95,7 @@ review. Click a remark to see the place in the document.
 | Module | What it checks | Fix |
 |---|---|---|
 | Structure | table of contents, heading levels and chapter numbering, required parts and their order, keywords, length of the abstract and the aim, number of pages | chapter numbering, a title typed as plain text → heading |
+| Aims and conclusions | aims, research questions and hypotheses from the Introduction against the conclusions in the Conclusion, conclusions outside the aims, the title against the main aim; Gemini compares them when you ask (it gets the Introduction, the Conclusion and one title line – "Check the whole thesis" does not send them), and Przybornik checks that every quote is in the thesis | pointers only, no suggested wording |
 | References and citations | Harvard citations with no entry and entries nothing cites, alphabetical order, how entries and citations are written, old sources and Wikipedia, quotes without a citation | citation style, sorting the references |
 | Closeness to sources | passages copied from your sources without quotation marks (12 words in a row by default) and close paraphrases; compared without AI and only with your sources – this is not the university's anti-plagiarism system | pointers only, "Show in source" opens the preview |
 | Tables, figures and appendices | captions and their position, sources under tables, numbering, references in the text, the list of tables and figures | renumbering with a preview, caption above the table, a list with links |

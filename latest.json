@@ -1,8 +1,8 @@
 {
-  "version": "0.27.0",
-  "tag": "v0.27.0",
+  "version": "0.28.0",
+  "tag": "v0.28.0",
   "notes": {
-    "pl": "W module Formatowanie nowy przycisk „Ustaw wymagane formatowanie”: po podglądzie poprawia wszystkie uwagi naraz i ustawia style dokumentu, żeby nowy tekst od razu miał wymaganą czcionkę i rozmiar. Strona tytułowa i tabele zostają bez zmian.",
-    "en": "A new \"Apply required formatting\" button in the Formatting module: after a preview it fixes all remarks at once and sets the document styles, so new text gets the required font and size straight away. The title page and tables stay as they are."
+    "pl": "Nowy moduł „Cel i wnioski”: na Twoje polecenie Gemini porównuje cele, pytania badawcze i hipotezy ze Wstępu z wnioskami z Zakończenia, a tytuł z celem głównym. Przybornik pokazuje, co nie ma odpowiedzi w Zakończeniu, i sprawdza, czy każdy cytat jest w pracy. Niczego nie dopisuje.",
+    "en": "A new \"Aims and conclusions\" module: when you ask, Gemini compares the aims, research questions and hypotheses from the Introduction with the conclusions in the Conclusion, and the title with the main aim. Przybornik shows what the Conclusion does not answer and checks that every quote is in the thesis. It adds nothing to your text."
   }
 }

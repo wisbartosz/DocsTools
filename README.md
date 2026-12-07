@@ -92,6 +92,7 @@ przejrzenia. Kliknięcie uwagi pokazuje miejsce w dokumencie.
 | Moduł | Co sprawdza | Poprawka |
 |---|---|---|
 | Struktura | spis treści, poziomy i numeracja rozdziałów, wymagane części i ich kolejność, słowa kluczowe, długość abstraktu i celu pracy, liczba stron | numeracja rozdziałów, tytuł zapisany zwykłym tekstem → nagłówek |
+| Cel i wnioski | cele, pytania badawcze i hipotezy ze Wstępu wobec wniosków z Zakończenia, wnioski spoza celów, tytuł wobec celu głównego; porównuje Gemini na Twoje polecenie (dostaje tekst Wstępu, Zakończenia i jedną linię tytułu – „Sprawdź całą pracę” tego nie wysyła), a Przybornik sprawdza, czy każdy cytat jest w pracy | tylko wskazania, bez propozycji treści |
 | Bibliografia i przypisy | przypisy harwardzkie bez pozycji i pozycje bez przypisu, kolejność alfabetyczna, zapis pozycji i przypisów, stare źródła i Wikipedia, cytaty bez przypisu | zapis przypisów, sortowanie bibliografii |
 | Bliskość do źródeł | fragmenty przepisane ze źródeł bez cudzysłowu (domyślnie od 12 słów z rzędu) i bliskie parafrazy; porównanie bez AI, tylko z Twoimi źródłami – to nie jest system antyplagiatowy uczelni | tylko wskazania, „Pokaż w źródle” otwiera podgląd |
 | Tabele, ryciny i załączniki | podpisy i ich miejsce, źródła pod tabelami, numeracja, odwołania w tekście, spis tabel i rycin | przenumerowanie z podglądem, podpis nad tabelą, spis z linkami |

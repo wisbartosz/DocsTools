@@ -132,6 +132,167 @@
     return box;
   }
 
+  let aim = null;
+
+  const aimOpen = new Set();
+
+  let aimAnsweredOpen = false;
+
+  const AIM_ANSWER_CHARS = 160;
+
+  const SPARKLE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
+
+  let aimRunning = false;
+
+  let aimVersion = 0;
+
+  async function checkAim() {
+    const version = aimVersion;
+    const data = await call('checkAim');
+    if (version !== aimVersion) return;
+    aim = data;
+    renderAim();
+  }
+
+  const AIM_SPEC = {
+    module: 'aim',
+    data: () => aim,
+    summaryId: 'aim-summary',
+    groupsId: 'aim-groups',
+    kindKey: 'aim.kind.',
+    noneKey: 'aim.none',
+    moreKey: 'aim.more',
+    open: aimOpen,
+    showFn: 'showStyleIssue',
+    showable: item => !!item.ref,
+    empty: data => (!data.result ? t('aim.notRun') : data.result.noAims ? t('aim.noAims') : aimNothingFound(data) ? t('aim.noneVerified') : ''),
+    notes: data => aimNotes(data.result),
+    snippet: (item, node) => renderAimItem(item, node),
+  };
+
+  function aimNothingFound(data) {
+    return !data.result.verified && !data.groups.some(g => g.count > 0);
+  }
+
+  function aimNotes(result) {
+    const notes = [];
+    if (result.found && !result.unverified && result.answered.length === result.found) notes.push(t('aim.allAnswered'));
+    if (result.title.status === 'consistent') notes.push(t('aim.titleConsistent'));
+    if (result.title.status === 'differs' && result.title.note) notes.push(t('aim.titleDiffers', { note: result.title.note }));
+    if (result.unverified) notes.push(countText('aim.unverified', result.unverified));
+    notes.push(t('aim.disclaimer'));
+    return notes;
+  }
+
+  function renderAim() {
+    renderAimCard();
+    renderCheckResult(AIM_SPEC);
+    renderAimAnswered();
+  }
+
+  function aimPartRow(label, ok, meta) {
+    const row = el('div', 'aim-part' + (ok ? '' : ' missing'));
+    row.append(el('span', 'aim-part-mark', ok ? '✓' : '✕'));
+    const text = el('span', 'aim-part-text');
+    text.append(el('span', 'aim-part-name', label), el('span', 'aim-part-meta', meta));
+    row.append(text);
+    return row;
+  }
+
+  function aimPartMeta(part) {
+    return part.names.map(name => t('aim.quoted', { text: name })).join(', ') + ' · ' + countText('aim.words', part.words);
+  }
+
+  function renderAimCard() {
+    const card = $('aim-card');
+    card.innerHTML = '';
+    if (!aim) {
+      card.className = 'hidden';
+      return;
+    }
+    card.className = 'aim-card';
+    const result = aim.result;
+    const ready = !!aim.aim && !!aim.conclusions;
+    const button = el('button', (result ? 'btn-tonal with-icon' : 'primary with-icon') + (aimRunning ? ' loading' : ''));
+    button.innerHTML = SPARKLE;
+    button.append(el('span', '', t(result ? 'aim.rerun' : 'aim.run')));
+    button.disabled = !ready || aimRunning;
+    button.addEventListener('click', () => {
+      if (!busy && !aimRunning) runInBackground(button, runAimCheck);
+    });
+    if (result) {
+      const when = new Date(result.at).toLocaleString(UI_LANG === 'en' ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+      card.append(el('div', 'muted small', t('aim.card.meta', { date: when, model: result.model })));
+      if (result.stale) card.append(el('div', 'message warn', t('aim.stale')));
+      if (!ready) card.append(el('div', 'message warn', t(!aim.aim ? 'aim.card.noAims' : 'aim.card.noConclusions')));
+      if (aim.hasTitle) card.append(el('div', 'muted small', t('aim.card.titleSent', { title: aim.title })));
+      card.append(button);
+      return;
+    }
+    card.append(el('div', 'renumber-title', t('aim.card.heading')));
+    card.append(aimPartRow(t('aim.card.aims'), !!aim.aim, aim.aim ? aimPartMeta(aim.aim) : t('aim.card.noAims')));
+    card.append(aimPartRow(t('aim.card.conclusions'), !!aim.conclusions, aim.conclusions ? aimPartMeta(aim.conclusions) : t('aim.card.noConclusions')));
+    card.append(aimPartRow(t('aim.card.title'), aim.hasTitle, aim.hasTitle ? t('aim.card.titleFound', { title: aim.title }) : t('aim.card.titleNone')));
+    card.append(el('div', 'muted small', ready ? t('aim.card.sent', { words: formatNumber(aim.words) }) : t('aim.card.missingHint')));
+    card.append(button);
+    if (ready) card.append(el('div', 'muted small', t('aim.card.manual')));
+  }
+
+  async function runAimCheck() {
+    if (aimRunning || !await confirmAiNotice()) return;
+    aimRunning = true;
+    renderAimCard();
+    try {
+      const result = await call('runAimCheck');
+      aimVersion++;
+      aim = result;
+      aimOpen.clear();
+      openFirstGroup.aim = true;
+    } finally {
+      aimRunning = false;
+      renderAim();
+    }
+  }
+
+  function renderAimItem(item, node) {
+    if (item.label) node.append(el('span', 'result-label', item.label));
+    node.append(el('div', 'aim-quote', item.preview));
+    if (item.gap) node.append(el('div', 'aim-gap', item.gap));
+    (item.answers || []).forEach(answer => {
+      const line = el('div', 'aim-answer');
+      const text = answer.text.length > AIM_ANSWER_CHARS ? answer.text.slice(0, AIM_ANSWER_CHARS) + '…' : answer.text;
+      line.append(el('span', 'aim-answer-label', t('aim.inConclusions')), ' ' + t('aim.quoted', { text: text }) + ' ');
+      const show = el('button', 'link', t('aim.show'));
+      show.addEventListener('click', e => {
+        e.stopPropagation();
+        if (busy) return;
+        hideMessage();
+        call('showStyleIssue', answer.ref).catch(err => showMessage(errorText(err), 'error'));
+      });
+      show.addEventListener('keydown', e => e.stopPropagation());
+      line.append(show);
+      node.append(line);
+    });
+  }
+
+  function renderAimAnswered() {
+    const box = $('aim-answered');
+    box.innerHTML = '';
+    const answered = aim && aim.result ? aim.result.answered : [];
+    if (!answered.length) return;
+    const group = { kind: 'answered', info: false, items: answered, count: answered.length };
+    const card = el('details', 'result-group aim-answered');
+    card.open = aimAnsweredOpen;
+    card.addEventListener('toggle', () => { aimAnsweredOpen = card.open; });
+    const head = el('summary', 'result-head');
+    head.append(el('span', 'sev sev-ok'), el('span', 'result-title', t('aim.answered')), el('span', 'result-count', formatNumber(answered.length)));
+    card.append(head);
+    const list = el('ul', 'result-list');
+    answered.forEach(item => list.append(renderResultItem(AIM_SPEC, item, group)));
+    card.append(list);
+    box.append(card);
+  }
+
   function openClosenessPreview(item) {
     const citations = [{ number: 1, sourceId: item.source.id, sourceName: item.source.name, quote: item.source.quote, page: item.source.page }];
     if (UI_MODE === 'window') showSourcePreview(citations, 0, () => {}, 'closeness');
@@ -687,6 +848,9 @@
 
   const CHECK_MODULES = [
     { id: 'structure', title: 'structure.title', kindKey: 'structure.kind.', data: () => structure, check: () => checkStructure(), render: () => renderStructure() },
+    { id: 'aim', title: 'aim.title', kindKey: 'aim.kind.', data: () => aim, check: () => checkAim(), render: () => renderAim(),
+      unavailable: data => (!data.aim || !data.conclusions ? t('aim.status.missing') : !data.result ? t('aim.status.notRun')
+        : !aimNothingFound(data) ? '' : t(data.result.noAims ? 'aim.status.noAims' : 'aim.status.unverified')) },
     { id: 'bibliography', title: 'bib.title', kindKey: 'bib.kind.', data: () => bibliography, check: () => checkBibliography(), render: () => renderBibliography(),
       unavailable: data => (data.noSection ? t('check.module.noBibliography') : '') },
     { id: 'closeness', title: 'close.title', kindKey: 'close.kind.', data: () => closeness, check: () => checkCloseness(), render: () => renderCloseness(),

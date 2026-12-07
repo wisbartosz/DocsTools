@@ -11,6 +11,7 @@ function ignoreInfoKinds_(module) {
   if (module === 'style') return STYLE_INFO_KINDS;
   if (module === 'abbreviations') return ABBR_INFO_KINDS;
   if (module === 'closeness') return CLOSENESS_INFO_KINDS;
+  if (module === 'aim') return AIM_INFO_KINDS;
   return null;
 }
 
