@@ -16,6 +16,7 @@ const CHAT_SYSTEM_PROMPT = [
 function askGemini(question, history, fragment) {
   const text = String(question || '').replace(/<<<|>>>/g, ' ').trim().slice(0, CHAT_MAX_QUESTION_CHARS);
   if (!text) throw userError_('gemini.err.empty');
+  if (String(fragment || '').trim()) requireThesisAi_();
   const result = geminiGenerate_({
     systemInstruction: { parts: [{ text: CHAT_SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: chatParts_(text, history, fragment) }],

@@ -11,7 +11,7 @@ Google.
 
 **Co zapisuje Przybornik i gdzie**
 
-- Klucz API Gemini i wybrany model zapisują się w ustawieniach użytkownika Apps Script
+- Klucz API Gemini, wybrany model i ustawienia funkcji AI zapisują się w ustawieniach użytkownika Apps Script
   na Twoim koncie Google. Nie widzi ich autor ani inne osoby z dostępem do dokumentu.
 - Link do folderu ze źródłami, ustawienia dokumentu i ostatni wynik porównania
   „Cel i wnioski” zapisują się we właściwościach dokumentu.
@@ -28,6 +28,9 @@ Google.
   obowiązują Cię warunki Google dla Gemini API. Na darmowym planie Google może
   wykorzystywać te treści do ulepszania swoich usług. Przybornik przypomina o tym przy
   pierwszym użyciu AI.
+- W ustawieniach, w karcie „Funkcje AI”, możesz wyłączyć wszystkie funkcje AI – wtedy
+  Przybornik nic nie wysyła do Gemini – albo samo wysyłanie tekstu pracy (zaznaczonego
+  fragmentu i „Cel i wnioski”).
 - Do autora trafia tylko to, co sam wyślesz przez „Zgłoś uwagę”: treść wiadomości,
   adres e-mail (jeśli go podasz) oraz informacje techniczne: wersja Przybornika, język,
   ustawienia regionalne konta, widok (panel boczny albo okno), wybrany model, przeglądarka, ostatni komunikat błędu i to, czy klucz API oraz folder
@@ -61,7 +64,7 @@ account.
 
 **What the toolkit stores and where**
 
-- Your Gemini API key and chosen model are stored in Apps Script user properties in your
+- Your Gemini API key, chosen model and AI feature settings are stored in Apps Script user properties in your
   Google account. Neither the author nor other people with access to the document can
   see them.
 - The sources folder link, document settings and the last "Aims and conclusions" result are
@@ -78,6 +81,9 @@ account.
   from the title page taken as the title – the panel shows that line before sending. Requests
   use your own API key, so Google's Gemini API terms apply to you. On the free tier Google may use this content to improve
   its services. The toolkit reminds you about this the first time you use AI.
+- In the settings, in the "AI features" card, you can turn off all AI features – the toolkit
+  then sends nothing to Gemini – or only sending your thesis text (the selected passage and
+  "Aims and conclusions").
 - The author only receives what you send yourself with "Send feedback": your message,
   your email address (if you give one) and technical details: toolkit version, language,
   account locale, view (sidebar or window), chosen model, browser, the last error message, and whether an API key and a sources

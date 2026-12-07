@@ -1,8 +1,8 @@
 {
-  "version": "0.28.0",
-  "tag": "v0.28.0",
+  "version": "0.29.0",
+  "tag": "v0.29.0",
   "notes": {
-    "pl": "Nowy moduł „Cel i wnioski”: na Twoje polecenie Gemini porównuje cele, pytania badawcze i hipotezy ze Wstępu z wnioskami z Zakończenia, a tytuł z celem głównym. Przybornik pokazuje, co nie ma odpowiedzi w Zakończeniu, i sprawdza, czy każdy cytat jest w pracy. Niczego nie dopisuje.",
-    "en": "A new \"Aims and conclusions\" module: when you ask, Gemini compares the aims, research questions and hypotheses from the Introduction with the conclusions in the Conclusion, and the title with the main aim. Przybornik shows what the Conclusion does not answer and checks that every quote is in the thesis. It adds nothing to your text."
+    "pl": "Przełączniki funkcji AI w Ustawieniach: możesz wyłączyć wszystkie funkcje AI (zostają kontrole w „Sprawdź” i wyszukiwanie w źródłach) albo samo wysyłanie tekstu pracy do Gemini. Wyłączone funkcje pokazują, gdzie je włączyć.",
+    "en": "AI feature switches in Settings: you can turn off all AI features (the checks in \"Check\" and searching your sources keep working) or only sending your thesis text to Gemini. Turned-off features show where to turn them back on."
   }
 }

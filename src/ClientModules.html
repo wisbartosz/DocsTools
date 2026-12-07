@@ -140,6 +140,7 @@
 
   const AIM_ANSWER_CHARS = 160;
 
+  const LOCK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const SPARKLE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
 
   let aimRunning = false;
@@ -165,7 +166,7 @@
     open: aimOpen,
     showFn: 'showStyleIssue',
     showable: item => !!item.ref,
-    empty: data => (!data.result ? t('aim.notRun') : data.result.noAims ? t('aim.noAims') : aimNothingFound(data) ? t('aim.noneVerified') : ''),
+    empty: data => (data.disabled ? t('aim.disabled.kept') : !data.result ? t('aim.notRun') : data.result.noAims ? t('aim.noAims') : aimNothingFound(data) ? t('aim.noneVerified') : ''),
     notes: data => aimNotes(data.result),
     snippet: (item, node) => renderAimItem(item, node),
   };
@@ -211,6 +212,17 @@
       return;
     }
     card.className = 'aim-card';
+    if (aim.disabled) {
+      const title = el('div', 'renumber-title aim-disabled-title');
+      title.innerHTML = LOCK;
+      title.append(el('span', '', t('aim.disabled.title')));
+      card.append(title);
+      card.append(el('div', 'muted small', t(aim.disabled === 'ai' ? 'aim.disabled.ai' : 'aim.disabled.thesis')));
+      const open = el('button', 'link strong', t('settings.open'));
+      open.addEventListener('click', () => switchTab('settings'));
+      card.append(open);
+      return;
+    }
     const result = aim.result;
     const ready = !!aim.aim && !!aim.conclusions;
     const button = el('button', (result ? 'btn-tonal with-icon' : 'primary with-icon') + (aimRunning ? ' loading' : ''));
@@ -239,7 +251,7 @@
   }
 
   async function runAimCheck() {
-    if (aimRunning || !await confirmAiNotice()) return;
+    if (aimRunning || !await confirmAiNotice() || !thesisOn()) return;
     aimRunning = true;
     renderAimCard();
     try {
@@ -252,6 +264,7 @@
       aimRunning = false;
       renderAim();
     }
+    if (!thesisOn()) await checkAim();
   }
 
   function renderAimItem(item, node) {
@@ -849,7 +862,8 @@
   const CHECK_MODULES = [
     { id: 'structure', title: 'structure.title', kindKey: 'structure.kind.', data: () => structure, check: () => checkStructure(), render: () => renderStructure() },
     { id: 'aim', title: 'aim.title', kindKey: 'aim.kind.', data: () => aim, check: () => checkAim(), render: () => renderAim(),
-      unavailable: data => (!data.aim || !data.conclusions ? t('aim.status.missing') : !data.result ? t('aim.status.notRun')
+      unavailable: data => (data.disabled ? t(data.disabled === 'ai' ? 'aim.status.disabledAi' : 'aim.status.disabledThesis')
+        : !data.aim || !data.conclusions ? t('aim.status.missing') : !data.result ? t('aim.status.notRun')
         : !aimNothingFound(data) ? '' : t(data.result.noAims ? 'aim.status.noAims' : 'aim.status.unverified')) },
     { id: 'bibliography', title: 'bib.title', kindKey: 'bib.kind.', data: () => bibliography, check: () => checkBibliography(), render: () => renderBibliography(),
       unavailable: data => (data.noSection ? t('check.module.noBibliography') : '') },

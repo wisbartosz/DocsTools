@@ -136,6 +136,12 @@ usually less overloaded.
 its services. The toolkit reminds you about this the first time you use AI and only sends what
 a given feature needs. Don't send confidential data.
 
+**Without AI, or without your thesis text.** In the settings, in the "AI features" card, you can
+turn off all AI features – the checks in "Check" and searching your sources ("Search" mode) keep
+working and the toolkit sends nothing to Gemini. You can also turn off only sending your thesis
+text: the assistant then doesn't attach the selected passage and "Aims and conclusions" doesn't
+run. The setting applies to you in this document – other people with access have their own.
+
 **Page numbers** in quotes are only known when the file had repeated footers with numbers.
 Otherwise (for example in Word files) the reference points to the file and section.
 

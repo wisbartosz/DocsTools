@@ -54,6 +54,14 @@
     showMessage(t('ai.testOk', { model: result.model, reply: result.reply }), 'ok');
   }));
 
+  $('ai-enabled-toggle').addEventListener('change', saveAiSettings);
+
+  $('ai-thesis-toggle').addEventListener('change', saveAiSettings);
+
+  $('btn-clear-key-off').addEventListener('click', () => $('btn-clear-key').click());
+
+  document.querySelectorAll('.btn-open-settings').forEach(button => button.addEventListener('click', () => switchTab('settings')));
+
   $('fallback-toggle').addEventListener('change', () => {
     call('saveFallback', $('fallback-toggle').checked)
       .then(updated => { settings = updated; })
@@ -174,7 +182,7 @@
     call('saveSkipTitlePage', $('skip-title-page').checked).catch(e => showMessage(errorText(e), 'error'));
   });
 
-  $('btn-import-rules').addEventListener('click', () => runInBackground($('btn-import-rules'), importFormatRules));
+  $('btn-import-rules').addEventListener('click', () => runInBackground($('btn-import-rules'), importFormatRules).then(renderAiAvailability));
 
   $('btn-attach-fragment').addEventListener('click', () => runInBackground($('btn-attach-fragment'), () => attachFragment(false)));
 

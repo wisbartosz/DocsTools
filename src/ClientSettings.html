@@ -40,7 +40,70 @@
     editorState.key = settings.hasApiKey;
     $('btn-change-folder').textContent = t(hasFolderId ? 'settings.change' : 'settings.add');
     $('btn-change-key').textContent = t(settings.hasApiKey ? 'settings.change' : 'settings.add');
+    renderAiSettings();
     renderAssistantStart();
+  }
+
+  function aiOn() {
+    return !settings || settings.aiEnabled !== false;
+  }
+
+  function thesisOn() {
+    return aiOn() && (!settings || settings.aiThesis !== false);
+  }
+
+  function renderAiSettings() {
+    if (!settings) return;
+    const on = aiOn();
+    $('ai-enabled-toggle').checked = on;
+    $('ai-thesis-toggle').checked = settings.aiThesis !== false;
+    $('ai-thesis-toggle').disabled = !on;
+    $('ai-thesis-row').classList.toggle('inactive', !on);
+    $('ai-thesis-hint').textContent = t(on ? 'settings.ai.thesisHint' : 'settings.ai.thesisInactive');
+    $('ai-scope').textContent = (on ? '' : t('settings.ai.offNote') + ' ') + t('settings.ai.scope');
+    $('gemini-card').classList.toggle('ai-off', !on);
+    $('gemini-off-text').textContent = t(settings.hasApiKey ? 'settings.gemini.offKey' : 'settings.gemini.offNoKey');
+    $('btn-clear-key-off').classList.toggle('hidden', !settings.hasApiKey);
+    renderAiAvailability();
+  }
+
+  function renderAiAvailability() {
+    const on = aiOn();
+    $('btn-import-rules').disabled = !on;
+    $('import-off').classList.toggle('hidden', on);
+    document.querySelectorAll('#assistant-modes .mode-btn').forEach(button => {
+      const off = !on && button.dataset.mode !== 'search';
+      button.disabled = off;
+      button.title = off ? t('assistant.mode.disabled') : '';
+    });
+    $('assistant-ai-off').classList.toggle('hidden', on);
+    if (!on && assistantMode !== 'search') setAssistantMode('search');
+    if (!thesisOn()) {
+      fragmentRequest++;
+      if (fragment) removeFragment();
+    }
+    renderAttachButton();
+  }
+
+  function aiSettingsChanged(wasOn) {
+    renderSettings();
+    if (aim) checkAim().catch(e => showMessage(errorText(e), 'error'));
+    if (aiOn() && !wasOn) loadModels();
+  }
+
+  async function saveAiSettings() {
+    const wasOn = aiOn();
+    $('ai-enabled-toggle').disabled = true;
+    $('ai-thesis-toggle').disabled = true;
+    try {
+      settings = await call('saveAiSettings', $('ai-enabled-toggle').checked, $('ai-thesis-toggle').checked);
+      aiSettingsChanged(wasOn);
+    } catch (e) {
+      showMessage(errorText(e), 'error');
+    } finally {
+      $('ai-enabled-toggle').disabled = false;
+      renderAiSettings();
+    }
   }
 
   const editorState = { folder: null, key: null };
@@ -85,7 +148,7 @@
   }
 
   async function loadModels() {
-    if (!settings.hasApiKey) return;
+    if (!settings.hasApiKey || !aiOn()) return;
     try {
       fillModels(await call('listGeminiModels'));
     } catch (e) {

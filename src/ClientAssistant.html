@@ -88,9 +88,15 @@
       .map(turn => ({ question: turn.question, answer: turn.answer, query: turn.query || null, chat: turn.chat || null }));
   }
 
+  async function confirmFragmentNotice() {
+    const hadFragment = !!fragment;
+    if (!await confirmAiNotice()) return false;
+    if (!hadFragment || fragment) return true;
+    showFragmentHint(t('assistant.fragment.removedOff'));
+    return false;
+  }
+
   async function askGeminiChat() {
-    const target = activeThread;
-    const attached = fragment;
     const typed = $('question').value;
     const question = typed.trim();
     if (!question) {
@@ -98,7 +104,10 @@
       $('question').focus();
       return;
     }
-    const fragmentText = attached ? attached.text : (target ? target.fragment : '');
+    if (!await confirmFragmentNotice()) return;
+    const target = activeThread;
+    const attached = fragment;
+    const fragmentText = !thesisOn() ? '' : attached ? attached.text : (target ? target.fragment : '');
     const result = await callGemini($('btn-ask'), 'askGemini', question, threadHistory(target), fragmentText);
     if (!result) return;
     hideMessage();
@@ -331,7 +340,7 @@
     if (!settings) return;
     const hasFolder = !!settings.sourceFolderName;
     const hasSources = !!(assistant && assistant.sources && assistant.sources.length);
-    const hasKey = !!settings.hasApiKey;
+    const hasKey = !!settings.hasApiKey || !aiOn();
     const ready = hasFolder && hasSources && hasKey;
     $('assistant-start').classList.toggle('hidden', ready || (hasFolder && !assistantLoaded));
     $('assistant-content').classList.toggle('hidden', !ready);
@@ -353,7 +362,7 @@
         } },
       { done: hasKey, title: 'assistant.start.key', detail: hasKey ? t('assistant.start.keyDone') : keyTodo,
         action: 'assistant.start.keyAction', run: () => openEditor('key-editor', 'key-input'), hint: 'assistant.start.needKey' },
-    ];
+    ].filter(step => aiOn() || step.title !== 'assistant.start.key');
     renderRail();
     const current = steps.findIndex(step => !step.done && step.needs !== false);
     const pending = steps.find(step => !step.done);
@@ -413,7 +422,7 @@
 
   function renderAssistantSummary() {
     const selected = assistant.sources.filter(s => s.selected);
-    const threadFragment = activeThread && activeThread.fragment ? activeThread.fragment.length : 0;
+    const threadFragment = thesisOn() && activeThread && activeThread.fragment ? activeThread.fragment.length : 0;
     const chars = selected.reduce((sum, s) => sum + (s.chars || 0), 0) + (fragment ? fragment.chars : threadFragment);
     $('assistant-sources-summary').textContent = t('assistant.sourcesSummary', { selected: selected.length, total: assistant.sources.length });
     const sourceChars = selected.reduce((sum, s) => sum + (s.chars || 0), 0);
@@ -447,7 +456,7 @@
     hideFragmentHint();
     const request = ++fragmentRequest;
     const selected = await call('getSelectedFragment');
-    if (request !== fragmentRequest) return;
+    if (request !== fragmentRequest || !thesisOn()) return;
     if (!selected) {
       showFragmentHint(t(replacing ? 'assistant.err.noSelectionReplace' : 'assistant.err.noSelection'));
       return;
@@ -468,7 +477,9 @@
   }
 
   function renderAttachButton() {
-    $('btn-attach-fragment').classList.toggle('hidden', assistantMode === 'search' || !!fragment);
+    const textMode = assistantMode !== 'search';
+    $('btn-attach-fragment').classList.toggle('hidden', !textMode || !!fragment || !thesisOn());
+    $('fragment-off').classList.toggle('hidden', !textMode || thesisOn() || !aiOn());
   }
 
   function toggleFragmentText() {
@@ -500,13 +511,14 @@
   }
 
   async function askAssistant() {
+    if (!await confirmFragmentNotice()) return;
     const target = activeThread;
     const attached = fragment;
     const typed = $('question').value;
     const question = typed.trim() || (attached ? t('assistant.fragment.defaultQuestion') : '');
     const selected = assistant.sources.filter(s => s.selected);
     const history = threadHistory(target);
-    const fragmentText = attached ? attached.text : (target ? target.fragment : '');
+    const fragmentText = !thesisOn() ? '' : attached ? attached.text : (target ? target.fragment : '');
     const result = await callGemini($('btn-ask'), 'askAssistant', question, selected.map(s => s.id), history, fragmentText);
     if (!result) return;
     hideMessage();

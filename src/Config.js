@@ -6,6 +6,8 @@ const PROP = {
   SOURCE_FOLDER: 'sourceFolderId',
   DATA_FOLDER: 'dataFolderId',
   FALLBACK: 'geminiFallback',
+  AI_ENABLED: 'aiEnabled',
+  AI_THESIS: 'aiThesisText',
 };
 
 function userProps_() {
@@ -31,6 +33,8 @@ function getSettings() {
     model: userProps_().getProperty(PROP.MODEL) || '',
     fallback: userProps_().getProperty(PROP.FALLBACK) !== 'false',
     aiNoticeAccepted: userProps_().getProperty(PROP.AI_NOTICE) === 'true',
+    aiEnabled: aiEnabled_(),
+    aiThesis: aiThesisSetting_(),
     uiLanguageSetting: savedUiLanguage_(),
     updateUrl: updateUrl_(),
     sourceFolderId: folderId,
@@ -57,9 +61,35 @@ function saveModel(model) {
   return getSettings();
 }
 
-function acceptAiNotice() {
-  userProps_().setProperty(PROP.AI_NOTICE, 'true');
+function acceptAiNotice(thesis) {
+  const props = userProps_();
+  props.setProperty(PROP.AI_NOTICE, 'true');
+  if (typeof thesis === 'boolean') props.setProperty(PROP.AI_THESIS, String(thesis));
   return getSettings();
+}
+
+function saveAiSettings(enabled, thesis) {
+  const props = userProps_();
+  props.setProperty(PROP.AI_ENABLED, String(enabled !== false));
+  if (typeof thesis === 'boolean') props.setProperty(PROP.AI_THESIS, String(thesis));
+  return getSettings();
+}
+
+function aiEnabled_() {
+  return userProps_().getProperty(PROP.AI_ENABLED) !== 'false';
+}
+
+function aiThesisSetting_() {
+  return userProps_().getProperty(PROP.AI_THESIS) !== 'false';
+}
+
+function requireAi_() {
+  if (!aiEnabled_()) throw userError_('ai.err.disabled');
+}
+
+function requireThesisAi_() {
+  requireAi_();
+  if (!aiThesisSetting_()) throw userError_('ai.err.thesisDisabled');
 }
 
 function saveSourceFolder(input) {

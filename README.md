@@ -130,6 +130,12 @@ z limitem wydatków to grosze za pytanie i zwykle mniej przeciążeń.
 usług. Przybornik przypomina o tym przy pierwszym użyciu AI i wysyła tylko to, czego potrzebuje
 dana funkcja. Nie wysyłaj danych poufnych.
 
+**Bez AI albo bez tekstu pracy.** W ustawieniach, w karcie „Funkcje AI”, możesz wyłączyć wszystkie
+funkcje AI – zostają kontrole w „Sprawdź” i wyszukiwanie w źródłach (tryb „Szukaj”), a Przybornik
+nic nie wysyła do Gemini. Możesz też wyłączyć samo wysyłanie tekstu pracy: wtedy asystent nie
+dołącza zaznaczonego fragmentu, a „Cel i wnioski” się nie uruchamia. Ustawienie dotyczy Ciebie
+w danym dokumencie – inne osoby z dostępem mają własne.
+
 **Numery stron** w cytatach są znane tylko wtedy, gdy plik miał powtarzające się stopki z numerami.
 W pozostałych przypadkach (np. Word) odwołanie wskazuje plik i rozdział.
 

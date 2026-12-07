@@ -1,15 +1,33 @@
   let checkView = 'overview';
 
   function confirmAiNotice() {
+    if (!aiOn()) {
+      showMessage(t('ai.err.disabled'), 'error');
+      return Promise.resolve(false);
+    }
     if (settings.aiNoticeAccepted) return Promise.resolve(true);
     return new Promise(resolve => {
+      $('notice-thesis').checked = settings.aiThesis !== false;
       $('ai-notice').classList.remove('hidden');
       $('btn-notice-accept').disabled = false;
       $('btn-notice-cancel').disabled = false;
+      $('btn-notice-decline').disabled = false;
+      $('btn-notice-decline').onclick = async () => {
+        $('ai-notice').classList.add('hidden');
+        try {
+          settings = await call('saveAiSettings', false, $('notice-thesis').checked);
+          aiSettingsChanged(true);
+          showMessage(t('ai.declined'), 'ok');
+        } catch (e) {
+          showMessage(errorText(e), 'error');
+        }
+        resolve(false);
+      };
       $('btn-notice-accept').onclick = async () => {
         $('ai-notice').classList.add('hidden');
         try {
-          settings = await call('acceptAiNotice');
+          settings = await call('acceptAiNotice', $('notice-thesis').checked);
+          aiSettingsChanged(true);
           resolve(true);
         } catch (e) {
           showMessage(errorText(e), 'error');

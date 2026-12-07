@@ -64,11 +64,14 @@ const AIM_SCHEMA = {
 
 function checkAim() {
   const ctx = aimContext_();
-  const cache = readAimCache_();
-  return aimResult_(ctx, cache, ignoreFilter_('aim'));
+  const disabled = !aiEnabled_() ? 'ai' : !aiThesisSetting_() ? 'thesis' : '';
+  const out = aimResult_(ctx, disabled ? null : readAimCache_(), ignoreFilter_('aim'));
+  out.disabled = disabled;
+  return out;
 }
 
 function runAimCheck() {
+  requireThesisAi_();
   const ctx = aimContext_();
   if (!ctx.aim || !ctx.conclusions) throw userError_('aim.err.sections');
   const language = AIM_LANGUAGES[uiLanguage_()] || AIM_LANGUAGES.en;
@@ -86,7 +89,9 @@ function runAimCheck() {
   }
   const cache = { hash: aimHash_(ctx), at: Date.now(), model: result.model, data: normalizeAimData_(parsed) };
   writeAimCache_(cache);
-  return aimResult_(ctx, cache, ignoreFilter_('aim'));
+  const out = aimResult_(ctx, cache, ignoreFilter_('aim'));
+  out.disabled = '';
+  return out;
 }
 
 function aimContext_() {

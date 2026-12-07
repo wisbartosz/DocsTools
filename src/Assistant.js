@@ -125,6 +125,8 @@ function askAssistant(question, sourceIds, history, fragment) {
   const text = String(question || '').trim();
   if (!text) throw userError_('assistant.err.emptyQuestion');
   const piece = String(fragment || '').trim().slice(0, ASSISTANT_MAX_FRAGMENT_CHARS);
+  if (piece) requireThesisAi_();
+  else requireAi_();
   const wanted = {};
   (sourceIds || []).forEach(function (id) { wanted[id] = true; });
   const sources = getReadySources_().filter(function (s) { return wanted[s.id]; });

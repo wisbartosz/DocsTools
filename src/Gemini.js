@@ -15,6 +15,7 @@ const GEMINI_MODELS_CACHE_SECONDS = 6 * 60 * 60;
 const GEMINI_UNSTABLE = /preview|exp|latest|tts|image|embedding|live|audio|native|thinking|learnlm|gemma|aqa|robotics|computer/i;
 
 function geminiGenerate_(request, options) {
+  requireAi_();
   const opts = options || {};
   const deadline = Date.now() + (opts.budgetMs || GEMINI_RETRY_BUDGET_MS);
   const apiKey = getApiKey_();
@@ -246,6 +247,7 @@ function interleaveFamilies_(ranked, primary) {
 }
 
 function listGeminiModels() {
+  requireAi_();
   const models = [];
   let pageToken = '';
   do {
