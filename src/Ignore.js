@@ -9,6 +9,7 @@ function ignoreInfoKinds_(module) {
   if (module === 'bibliography') return BIB_INFO_KINDS;
   if (module === 'figures') return FIG_INFO_KINDS;
   if (module === 'style') return STYLE_INFO_KINDS;
+  if (module === 'editorial') return EDIT_INFO_KINDS;
   if (module === 'abbreviations') return ABBR_INFO_KINDS;
   if (module === 'closeness') return CLOSENESS_INFO_KINDS;
   if (module === 'aim') return AIM_INFO_KINDS;

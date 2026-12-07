@@ -206,6 +206,11 @@
         <div id="style-summary" class="muted hidden"></div>
         <div id="style-groups" class="result-groups-grid"></div>
       </section>
+      <section class="module-view hidden" data-module="editorial">
+        <div class="muted small module-hint collapsed"><?= t_('editorial.hint') ?></div>
+        <div id="editorial-summary" class="muted hidden"></div>
+        <div id="editorial-groups" class="result-groups-grid"></div>
+      </section>
       <section class="module-view hidden" data-module="abbreviations">
         <div class="muted small module-hint collapsed"><?= t_('abbr.hint') ?></div>
         <div id="abbr-summary" class="muted hidden"></div>
@@ -348,6 +353,12 @@
         <label class="rules-check"><input id="style-rule-words" type="checkbox"> <?= t_('style.rules.words') ?></label>
         <label class="rules-check"><input id="style-rule-tense" type="checkbox"> <?= t_('style.rules.tense') ?></label>
         <label class="rules-check"><input id="style-rule-abstract" type="checkbox"> <?= t_('style.rules.abstractPhrase') ?></label>
+
+        <b class="rules-head"><?= t_('editorial.rules.group') ?></b>
+        <label for="edit-rule-long"><?= t_('editorial.rules.longFrom') ?></label><input id="edit-rule-long" type="number" step="1" min="15" max="120" placeholder="40">
+        <label class="rules-check"><input id="edit-rule-colloquial" type="checkbox"> <?= t_('editorial.rules.colloquial') ?></label>
+        <label class="rules-check"><input id="edit-rule-long-on" type="checkbox"> <?= t_('editorial.rules.longSentences') ?></label>
+        <label class="rules-check"><input id="edit-rule-repetitions" type="checkbox"> <?= t_('editorial.rules.repetitions') ?></label>
       </div>
     </section>
       </div>

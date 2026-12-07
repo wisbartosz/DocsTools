@@ -3,27 +3,37 @@
     tense: 'style-rule-tense', abstractPhrase: 'style-rule-abstract', wordsUpTo: 'style-rule-upto',
   };
 
-  async function loadStyleRules() {
-    const data = await call('getStyleRules');
-    fillStyleRules(data.rules);
-    setRulesDefault('style', data.isDefault);
-  }
+  const EDITORIAL_RULE_FIELDS = {
+    colloquial: 'edit-rule-colloquial', longSentences: 'edit-rule-long-on', repetitions: 'edit-rule-repetitions', longFrom: 'edit-rule-long',
+  };
 
-  function fillStyleRules(rules) {
-    Object.keys(STYLE_RULE_FIELDS).forEach(key => {
-      const input = $(STYLE_RULE_FIELDS[key]);
+  function fillRuleFields(fields, rules) {
+    Object.keys(fields).forEach(key => {
+      const input = $(fields[key]);
       if (input.type === 'checkbox') input.checked = !!rules[key];
       else input.value = String(rules[key]);
     });
   }
 
-  function readStyleRules() {
+  function readRuleFields(fields) {
     const rules = {};
-    Object.keys(STYLE_RULE_FIELDS).forEach(key => {
-      const input = $(STYLE_RULE_FIELDS[key]);
+    Object.keys(fields).forEach(key => {
+      const input = $(fields[key]);
       rules[key] = input.type === 'checkbox' ? input.checked : Number(input.value);
     });
     return rules;
+  }
+
+  async function loadStyleRules() {
+    const data = await call('getStyleRules');
+    fillRuleFields(STYLE_RULE_FIELDS, data.rules);
+    setRulesDefault('style', data.isDefault);
+  }
+
+  async function loadEditorialRules() {
+    const data = await call('getEditorialRules');
+    fillRuleFields(EDITORIAL_RULE_FIELDS, data.rules);
+    setRulesDefault('editorial', data.isDefault);
   }
 
   const loadedRules = new Set();
@@ -98,7 +108,7 @@
   }
 
   function loadCheckRules() {
-    const loaders = { format: loadFormatRules, structure: loadStructureRules, bibliography: loadBibliographyRules, style: loadStyleRules };
+    const loaders = { format: loadFormatRules, structure: loadStructureRules, bibliography: loadBibliographyRules, style: loadStyleRules, editorial: loadEditorialRules };
     return Promise.all(Object.keys(loaders).filter(key => !loadedRules.has(key))
       .map(key => loaders[key]().then(() => loadedRules.add(key))));
   }
@@ -171,9 +181,12 @@
     const bibliographyRules = await call('saveBibliographyRules', readBibliographyRules());
     fillBibliographyRules(bibliographyRules.rules);
     setRulesDefault('bib', bibliographyRules.isDefault);
-    const styleRules = await call('saveStyleRules', readStyleRules());
-    fillStyleRules(styleRules.rules);
+    const styleRules = await call('saveStyleRules', readRuleFields(STYLE_RULE_FIELDS));
+    fillRuleFields(STYLE_RULE_FIELDS, styleRules.rules);
     setRulesDefault('style', styleRules.isDefault);
+    const editorialRules = await call('saveEditorialRules', readRuleFields(EDITORIAL_RULE_FIELDS));
+    fillRuleFields(EDITORIAL_RULE_FIELDS, editorialRules.rules);
+    setRulesDefault('editorial', editorialRules.isDefault);
     hideRulesImport();
     setRulesDirty(false);
     showMessage(t('structure.rules.saved'), 'ok');
@@ -184,7 +197,8 @@
     await resetStructureRules();
     await resetBibliographyRules();
     await resetFormatRules();
-    fillStyleRules(await call('getDefaultStyleRules'));
+    fillRuleFields(STYLE_RULE_FIELDS, await call('getDefaultStyleRules'));
+    fillRuleFields(EDITORIAL_RULE_FIELDS, await call('getDefaultEditorialRules'));
     setRulesDirty(true);
     showMessage(t('rules.resetDone'), 'ok');
   }
@@ -193,7 +207,7 @@
     $('rules-dirty').classList.toggle('hidden', !dirty);
   }
 
-  const rulesDefault = { format: null, structure: null, bib: null, style: null };
+  const rulesDefault = { format: null, structure: null, bib: null, style: null, editorial: null };
 
   function setRulesDefault(form, isDefault) {
     rulesDefault[form] = !!isDefault;

@@ -100,6 +100,7 @@ review. Click a remark to see the place in the document.
 | Closeness to sources | passages copied from your sources without quotation marks (12 words in a row by default) and close paraphrases; compared without AI and only with your sources – this is not the university's anti-plagiarism system | pointers only, "Show in source" opens the preview |
 | Tables, figures and appendices | captions and their position, sources under tables, numbering, references in the text, the list of tables and figures | renumbering with a preview, caption above the table, a list with links |
 | Style | the personal form, numbers in digits or words, tenses in the Introduction and Conclusion, announcements in the abstract | pointers only |
+| Editorial remarks | colloquialisms, sentences at or above the limit in Requirements (40 words by default), the same word repeated close together | pointers only |
 | Abbreviations | acronyms missing from the list of abbreviations, unused list entries, list order, the full name at first use | pointers only |
 | Typography | one-letter words at the end of a line, „…” quotes, en dashes, ellipsis, extra spaces | one by one or "Fix all" |
 | Formatting | font, size, line spacing, alignment, indent, margins, A4, chapter titles, captions, chapters on a new page | formatting and letter case of titles; "Apply required formatting" fixes everything at once and sets the document styles, so new text gets the right font straight away |

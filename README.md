@@ -97,6 +97,7 @@ przejrzenia. Kliknięcie uwagi pokazuje miejsce w dokumencie.
 | Bliskość do źródeł | fragmenty przepisane ze źródeł bez cudzysłowu (domyślnie od 12 słów z rzędu) i bliskie parafrazy; porównanie bez AI, tylko z Twoimi źródłami – to nie jest system antyplagiatowy uczelni | tylko wskazania, „Pokaż w źródle” otwiera podgląd |
 | Tabele, ryciny i załączniki | podpisy i ich miejsce, źródła pod tabelami, numeracja, odwołania w tekście, spis tabel i rycin | przenumerowanie z podglądem, podpis nad tabelą, spis z linkami |
 | Styl | forma osobowa, liczby cyfrą czy słownie, czasy we Wstępie i Zakończeniu, zapowiedzi w streszczeniu | tylko wskazania |
+| Uwagi redakcyjne | kolokwializmy, zdania od progu z Wymagań (domyślnie 40 słów), powtórzenia tego samego słowa blisko siebie | tylko wskazania |
 | Skróty | skrótowce spoza wykazu skrótów, nieużyte pozycje wykazu, kolejność wykazu, rozwinięcie przy pierwszym użyciu | tylko wskazania |
 | Typografia | pojedyncze litery na końcu wiersza, cudzysłowy „…”, półpauzy, wielokropek, zbędne spacje | pojedynczo albo „Popraw wszystkie” |
 | Formatowanie | czcionka, rozmiar, interlinia, wyrównanie, wcięcie, marginesy, A4, tytuły rozdziałów, podpisy, rozdział od nowej strony | formatowanie i wielkość liter w tytułach; „Ustaw wymagane formatowanie” poprawia wszystko naraz i ustawia style dokumentu, żeby nowy tekst miał od razu właściwą czcionkę |

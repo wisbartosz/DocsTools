@@ -1,8 +1,8 @@
 {
-  "version": "0.29.0",
-  "tag": "v0.29.0",
+  "version": "0.30.0",
+  "tag": "v0.30.0",
   "notes": {
-    "pl": "Przełączniki funkcji AI w Ustawieniach: możesz wyłączyć wszystkie funkcje AI (zostają kontrole w „Sprawdź” i wyszukiwanie w źródłach) albo samo wysyłanie tekstu pracy do Gemini. Wyłączone funkcje pokazują, gdzie je włączyć.",
-    "en": "AI feature switches in Settings: you can turn off all AI features (the checks in \"Check\" and searching your sources keep working) or only sending your thesis text to Gemini. Turned-off features show where to turn them back on."
+    "pl": "Nowy moduł „Uwagi redakcyjne” w „Sprawdź”: wskazuje kolokwializmy, zdania od 40 słów (próg zmienisz w Wymaganiach) i powtórzenia tego samego słowa blisko siebie. Niczego nie zmienia i nie podpowiada zamienników.",
+    "en": "New \"Editorial remarks\" module in \"Check\": it points out colloquialisms, sentences of 40 words or more (you can change the limit in Requirements) and the same word repeated close together. It changes nothing and suggests no replacements."
   }
 }

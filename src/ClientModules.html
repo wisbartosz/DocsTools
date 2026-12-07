@@ -57,6 +57,44 @@
     renderCheckResult(STYLE_SPEC);
   }
 
+  let editorial = null;
+
+  const editorialOpen = new Set();
+
+  async function checkEditorial() {
+    editorial = await call('checkEditorial');
+    renderEditorial();
+  }
+
+  function renderEditorialItem(item, node) {
+    if (item.words) {
+      node.append(el('span', 'result-label', countText('editorial.words', item.words)), el('div', '', item.preview));
+      return;
+    }
+    node.append(item.before, el('mark', '', item.match));
+    if (item.match2) node.append(item.middle, el('mark', '', item.match2));
+    node.append(item.after);
+  }
+
+  const EDITORIAL_SPEC = {
+    module: 'editorial',
+    data: () => editorial,
+    summaryId: 'editorial-summary',
+    groupsId: 'editorial-groups',
+    kindKey: 'editorial.kind.',
+    noneKey: 'editorial.none',
+    moreKey: 'editorial.more',
+    open: editorialOpen,
+    showFn: 'showStyleIssue',
+    showable: () => true,
+    notes: data => [t('editorial.stats', data.stats)],
+    snippet: (item, node) => renderEditorialItem(item, node),
+  };
+
+  function renderEditorial() {
+    renderCheckResult(EDITORIAL_SPEC);
+  }
+
   let closeness = null;
 
   const closenessOpen = new Set();
@@ -871,6 +909,7 @@
       unavailable: data => (data.noSources ? t('check.module.noSources') : data.off ? t('check.module.off') : '') },
     { id: 'figures', title: 'fig.title', kindKey: 'fig.kind.', data: () => figures, check: () => checkFigures(), render: () => renderFigures() },
     { id: 'style', title: 'style.title', kindKey: 'style.kind.', data: () => style, check: () => checkStyle(), render: () => renderStyle() },
+    { id: 'editorial', title: 'editorial.title', kindKey: 'editorial.kind.', data: () => editorial, check: () => checkEditorial(), render: () => renderEditorial() },
     { id: 'abbreviations', title: 'abbr.title', kindKey: 'abbr.kind.', data: () => abbreviations, check: () => checkAbbreviations(), render: () => renderAbbreviations() },
     { id: 'typography', title: 'typo.title', kindKey: 'typo.kind.', data: () => typo, check: () => checkTypography(), render: () => renderTypography() },
     { id: 'format', title: 'format.title', kindKey: 'format.kind.', data: () => format, check: () => checkFormatting(), render: () => renderFormatting() },
