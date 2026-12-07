@@ -213,7 +213,17 @@
 
   const formatOpen = new Set();
 
+  let formatAllOpen = false;
+
+  const formatAllCleared = new Set();
+
+  function closeFormatAll() {
+    formatAllOpen = false;
+    formatAllCleared.clear();
+  }
+
   async function checkFormatting() {
+    closeFormatAll();
     format = await call('checkFormatting');
     renderFormatting();
   }
@@ -239,6 +249,110 @@
 
   function renderFormatting() {
     renderCheckResult(FORMAT_SPEC);
+    renderFormatAll();
+  }
+
+  const FORMAT_ALL_NOTES = { chapterPage: 'format.all.note.chapterPage', headingPeriod: 'format.all.note.headingPeriod' };
+
+  function formatStylePart(part) {
+    if (part.attr === 'color') return t('format.all.part.color');
+    const show = value => (part.attr === 'font' ? value : formatNumber(value));
+    const value = part.from === null || part.from === undefined
+      ? show(part.to)
+      : t('format.change', { from: show(part.from), to: show(part.to) });
+    return part.attr === 'font' ? value : t('format.all.part.' + part.attr, { value: value });
+  }
+
+  function renderFormatAll() {
+    const card = $('format-all');
+    card.innerHTML = '';
+    const groups = format ? format.groups.filter(group => group.count > 0) : [];
+    const styles = (format && format.styles) || [];
+    if (!groups.length && !styles.length) {
+      closeFormatAll();
+      card.className = 'hidden';
+      return;
+    }
+    const total = groups.reduce((sum, group) => sum + group.count, 0);
+    if (!formatAllOpen) {
+      card.className = 'format-all';
+      card.append(el('div', 'renumber-title', t('format.all.title')));
+      const desc = !groups.length ? 'format.all.descStyles' : styles.length ? 'format.all.desc' : 'format.all.descFixes';
+      card.append(el('div', 'small', t(desc, { count: formatNumber(total) })));
+      const open = el('button', 'primary', t('format.all.open'));
+      open.addEventListener('click', () => {
+        formatAllOpen = true;
+        renderFormatAll();
+        $('format-all').scrollIntoView({ block: 'nearest' });
+        $('format-all').querySelector('button.primary').focus();
+      });
+      card.append(open);
+      return;
+    }
+    card.className = 'renumber-card';
+    card.append(el('div', 'renumber-title', t('format.all.heading')));
+    card.append(el('div', 'small', t('format.all.intro')));
+    const list = el('div', 'list-toggles');
+    const boxes = [];
+    const toggle = (name, metas, count, value, hint) => {
+      const label = el('label', 'picker-row');
+      const text = el('span', 'picker-text');
+      text.append(el('span', 'picker-name', name));
+      metas.forEach(meta => text.append(el('span', 'picker-meta', meta)));
+      if (hint) text.append(el('span', 'picker-meta format-all-hint', hint));
+      label.append(text);
+      if (count) label.append(el('span', 'result-count', formatNumber(count)));
+      const box = el('input');
+      box.type = 'checkbox';
+      box.checked = !formatAllCleared.has(value);
+      box.dataset.value = value;
+      box.addEventListener('change', () => (box.checked ? formatAllCleared.delete(value) : formatAllCleared.add(value)));
+      label.append(box);
+      list.append(label);
+      boxes.push(box);
+    };
+    if (styles.length) {
+      const metas = styles.map(style => t('format.all.style.' + style.style) + ': ' + style.parts.map(formatStylePart).join(', '));
+      toggle(t('format.all.styles'), metas, 0, '#styles', t('format.all.stylesHint'));
+    }
+    groups.forEach(group => {
+      const note = group.kind === 'heading1' && format.uppercase ? 'format.all.note.uppercase' : FORMAT_ALL_NOTES[group.kind];
+      toggle(t('format.kind.' + group.kind + '.title'), note ? [t(note)] : [], group.count, group.kind);
+    });
+    card.append(list);
+    card.append(el('div', 'small', t('format.all.unchanged')));
+    const actions = el('div', 'renumber-actions');
+    const apply = el('button', 'primary', t('format.all.apply'));
+    const refresh = () => { apply.disabled = !boxes.some(box => box.checked); };
+    boxes.forEach(box => box.addEventListener('change', refresh));
+    refresh();
+    apply.addEventListener('click', () => run(async () => {
+      const chosen = boxes.filter(box => box.checked).map(box => box.dataset.value);
+      apply.classList.add('loading');
+      try {
+        const response = await call('applyFormatAll', {
+          styles: chosen.includes('#styles'),
+          kinds: chosen.filter(value => value !== '#styles'),
+        });
+        closeFormatAll();
+        format = response.result;
+        renderFormatting();
+        const done = [];
+        if (response.fixed) done.push(t('typo.fixed', { count: formatNumber(response.fixed) }));
+        if (response.styles) done.push(t('format.all.stylesDone'));
+        showMessage((done.length ? done.join(' ') : t('format.all.nothing')) + ' ' + t('typo.versionHint'), 'ok');
+      } finally {
+        apply.classList.remove('loading');
+      }
+    }));
+    const cancel = el('button', 'link', t('format.all.cancel'));
+    cancel.addEventListener('click', () => {
+      closeFormatAll();
+      renderFormatAll();
+    });
+    actions.append(apply, cancel);
+    card.append(actions);
+    card.append(el('div', 'small muted', t('typo.versionHint')));
   }
 
   async function fixFormatKind(kind, button) {

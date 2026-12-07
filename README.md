@@ -98,7 +98,7 @@ przejrzenia. Kliknięcie uwagi pokazuje miejsce w dokumencie.
 | Styl | forma osobowa, liczby cyfrą czy słownie, czasy we Wstępie i Zakończeniu, zapowiedzi w streszczeniu | tylko wskazania |
 | Skróty | skrótowce spoza wykazu skrótów, nieużyte pozycje wykazu, kolejność wykazu, rozwinięcie przy pierwszym użyciu | tylko wskazania |
 | Typografia | pojedyncze litery na końcu wiersza, cudzysłowy „…”, półpauzy, wielokropek, zbędne spacje | pojedynczo albo „Popraw wszystkie” |
-| Formatowanie | czcionka, rozmiar, interlinia, wyrównanie, wcięcie, marginesy, A4, tytuły rozdziałów, podpisy, rozdział od nowej strony | formatowanie i wielkość liter w tytułach |
+| Formatowanie | czcionka, rozmiar, interlinia, wyrównanie, wcięcie, marginesy, A4, tytuły rozdziałów, podpisy, rozdział od nowej strony | formatowanie i wielkość liter w tytułach; „Ustaw wymagane formatowanie” poprawia wszystko naraz i ustawia style dokumentu, żeby nowy tekst miał od razu właściwą czcionkę |
 
 Uwagi „do przejrzenia”, które są w porządku, możesz **ukryć** (pojedynczo albo całą grupę). Ukryta
 uwaga wraca sama, gdy zmienisz tekst akapitu, a „Przywróć wszystkie ukryte” cofa wszystko.

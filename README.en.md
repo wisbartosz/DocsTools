@@ -101,7 +101,7 @@ review. Click a remark to see the place in the document.
 | Style | the personal form, numbers in digits or words, tenses in the Introduction and Conclusion, announcements in the abstract | pointers only |
 | Abbreviations | acronyms missing from the list of abbreviations, unused list entries, list order, the full name at first use | pointers only |
 | Typography | one-letter words at the end of a line, „…” quotes, en dashes, ellipsis, extra spaces | one by one or "Fix all" |
-| Formatting | font, size, line spacing, alignment, indent, margins, A4, chapter titles, captions, chapters on a new page | formatting and letter case of titles |
+| Formatting | font, size, line spacing, alignment, indent, margins, A4, chapter titles, captions, chapters on a new page | formatting and letter case of titles; "Apply required formatting" fixes everything at once and sets the document styles, so new text gets the right font straight away |
 
 Remarks to review that are fine can be **ignored** (one by one or a whole group). A hidden remark
 comes back by itself when you change the paragraph text, and "Restore all hidden remarks" undoes

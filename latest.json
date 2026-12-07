@@ -1,8 +1,8 @@
 {
-  "version": "0.26.0",
-  "tag": "v0.26.0",
+  "version": "0.27.0",
+  "tag": "v0.27.0",
   "notes": {
-    "pl": "Nowy moduł „Bliskość do źródeł” w zakładce Sprawdź: wskazuje fragmenty przepisane ze źródeł bez cudzysłowu i bliskie parafrazy, z podglądem miejsca w źródle. Porównanie bez AI, tylko z Twoimi źródłami.",
-    "en": "A new \"Closeness to sources\" module in the Check tab: it points out passages copied from your sources without quotation marks and close paraphrases, with a preview of the place in the source. Compared without AI, only with your sources."
+    "pl": "W module Formatowanie nowy przycisk „Ustaw wymagane formatowanie”: po podglądzie poprawia wszystkie uwagi naraz i ustawia style dokumentu, żeby nowy tekst od razu miał wymaganą czcionkę i rozmiar. Strona tytułowa i tabele zostają bez zmian.",
+    "en": "A new \"Apply required formatting\" button in the Formatting module: after a preview it fixes all remarks at once and sets the document styles, so new text gets the required font and size straight away. The title page and tables stay as they are."
   }
 }

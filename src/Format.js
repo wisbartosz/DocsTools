@@ -78,14 +78,21 @@ function checkFormatting() {
   const rules = currentFormatRules_();
   const ctx = formatContext_();
   const groups = checkGroups_(FORMAT_KINDS);
+  let uppercase = false;
   const add = function (issue, entry) {
+    if (issue.uppercase) uppercase = true;
     groups.add(issue.kind, function () { return describeFormatIssue_(issue, entry); });
   };
   documentFormatIssues_(rules, ctx).forEach(function (issue) { add(issue, null); });
   ctx.paragraphs.forEach(function (entry) {
     paragraphFormatIssues_(entry, rules, ctx).forEach(function (issue) { add(issue, entry); });
   });
-  return { noHeadings: ctx.noHeadings, groups: groups.list() };
+  return {
+    noHeadings: ctx.noHeadings,
+    groups: groups.list(),
+    styles: formatStyleChanges_(formatStyleValues_(ctx.styles), formatStyleTargets_(rules)),
+    uppercase: uppercase,
+  };
 }
 
 function showFormatIssue(ref) {
@@ -128,6 +135,168 @@ function fixFormatKind(kind) {
     });
   }
   return { fixed: fixed, result: checkFormatting() };
+}
+
+function applyFormatAll(options) {
+  const opts = options || {};
+  const wanted = {};
+  (opts.kinds || []).forEach(function (kind) {
+    if (FORMAT_KINDS.indexOf(kind) >= 0) wanted[kind] = true;
+  });
+  const rules = currentFormatRules_();
+  let ctx = formatContext_();
+  const styles = opts.styles ? applyFormatStyles_(rules, ctx) : false;
+  if (styles) ctx = formatContext_();
+  let fixed = 0;
+  documentFormatIssues_(rules, ctx).forEach(function (issue) {
+    if (!wanted[issue.kind]) return;
+    applyDocumentFormatFix_(issue.kind, rules, ctx);
+    fixed++;
+  });
+  ctx.paragraphs.slice().reverse().forEach(function (entry) {
+    const issues = paragraphFormatIssues_(entry, rules, ctx).filter(function (issue) { return wanted[issue.kind]; });
+    issues.sort(function (a, b) { return (a.kind === 'chapterPage') - (b.kind === 'chapterPage'); });
+    issues.forEach(function (issue) { applyParagraphFormatFix_(issue.kind, entry, rules, ctx); });
+    fixed += issues.length;
+  });
+  return { fixed: fixed, styles: styles, result: checkFormatting() };
+}
+
+const FORMAT_STYLE_NAMES = ['NORMAL', 'HEADING1', 'HEADING2'];
+
+function formatStyleTargets_(rules) {
+  const levels = { HEADING1: rules.heading1, HEADING2: rules.heading2 };
+  const targets = {};
+  FORMAT_STYLE_NAMES.forEach(function (name) {
+    const target = {};
+    if (rules.font) target.font = rules.font;
+    if (name === 'NORMAL') {
+      if (rules.size) target.size = rules.size;
+      if (rules.lineSpacing) target.lineSpacing = rules.lineSpacing;
+      if (rules.black) target.color = '#000000';
+    } else if (levels[name].size) {
+      target.size = levels[name].size;
+    }
+    targets[name] = target;
+  });
+  return targets;
+}
+
+function formatStyleValues_(styles) {
+  const values = {};
+  FORMAT_STYLE_NAMES.forEach(function (name) { values[name] = formatStyleValue_(styles[name]); });
+  return values;
+}
+
+function formatStyleValue_(style) {
+  const A = DocumentApp.Attribute;
+  const attributes = style || {};
+  return {
+    font: attributes[A.FONT_FAMILY] || null,
+    size: attributes[A.FONT_SIZE] || null,
+    lineSpacing: attributes[A.LINE_SPACING] || null,
+    color: attributes[A.FOREGROUND_COLOR] || null,
+  };
+}
+
+function formatStyleChanges_(current, targets) {
+  const changes = [];
+  FORMAT_STYLE_NAMES.forEach(function (name) {
+    const style = current[name] || {};
+    const target = targets[name];
+    const parts = [];
+    if (target.font && String(style.font || '').toLowerCase() !== target.font.toLowerCase()) {
+      parts.push({ attr: 'font', from: style.font || null, to: target.font });
+    }
+    if (target.size && !(style.size && Math.abs(style.size - target.size) <= 0.1)) {
+      parts.push({ attr: 'size', from: style.size || null, to: target.size });
+    }
+    if (target.lineSpacing && !(style.lineSpacing && Math.abs(style.lineSpacing - target.lineSpacing) <= 0.01)) {
+      parts.push({ attr: 'lineSpacing', from: style.lineSpacing || null, to: target.lineSpacing });
+    }
+    if (target.color && style.color && !isBlack_(style.color)) parts.push({ attr: 'color', from: style.color, to: target.color });
+    if (parts.length) changes.push({ style: name, parts: parts });
+  });
+  return changes;
+}
+
+function applyFormatStyles_(rules, ctx) {
+  const changes = formatStyleChanges_(formatStyleValues_(ctx.styles), formatStyleTargets_(rules));
+  if (!changes.length) return false;
+  keepProtectedFormat_(changes, ctx);
+  const attributes = formatStyleAttributes_();
+  changes.forEach(function (change) {
+    const values = {};
+    change.parts.forEach(function (part) { values[attributes[part.attr]] = part.to; });
+    ctx.body.setHeadingAttributes(DocumentApp.ParagraphHeading[change.style], values);
+  });
+  return true;
+}
+
+function formatStyleAttributes_() {
+  const A = DocumentApp.Attribute;
+  return { font: A.FONT_FAMILY, size: A.FONT_SIZE, lineSpacing: A.LINE_SPACING, color: A.FOREGROUND_COLOR };
+}
+
+function keepProtectedFormat_(changes, ctx) {
+  const attrs = {};
+  changes.forEach(function (change) {
+    change.parts.forEach(function (part) { attrs[part.attr] = true; });
+  });
+  const checked = {};
+  ctx.paragraphs.forEach(function (entry) {
+    if (entry.isBody && !entry.inTable) checked[entry.key] = true;
+  });
+  const styles = {};
+  const styleOf = function (heading) {
+    if (!styles[heading]) {
+      const own = ctx.styles[heading] || ctx.body.getHeadingAttributes(DocumentApp.ParagraphHeading[heading]);
+      styles[heading] = formatStyleValue_(own);
+    }
+    return styles[heading];
+  };
+  const normal = styleOf('NORMAL');
+  const all = [];
+  collectParagraphs_(ctx.body, [], false, all);
+  all.forEach(function (entry) {
+    if (checked[entry.key]) return;
+    const own = styleOf(String(entry.element.getHeading()));
+    Object.keys(attrs).forEach(function (attr) {
+      keepStyleValue_(entry.element, attr, own[attr] || normal[attr]);
+    });
+  });
+}
+
+function keepStyleValue_(element, attr, value) {
+  if (!value) return;
+  if (attr === 'lineSpacing') {
+    if (element.getLineSpacing() === null) element.setLineSpacing(value);
+    return;
+  }
+  const text = element.editAsText();
+  const length = text.getText().length;
+  if (!length) {
+    const key = formatStyleAttributes_()[attr];
+    const current = element.getAttributes()[key];
+    if (current === null || current === undefined) {
+      const attributes = {};
+      attributes[key] = value;
+      element.setAttributes(attributes);
+    }
+    return;
+  }
+  const starts = text.getTextAttributeIndices();
+  const access = {
+    font: [function (at) { return text.getFontFamily(at); }, function (from, to) { text.setFontFamily(from, to, value); }],
+    size: [function (at) { return text.getFontSize(at); }, function (from, to) { text.setFontSize(from, to, value); }],
+    color: [function (at) { return text.getForegroundColor(at); }, function (from, to) { text.setForegroundColor(from, to, value); }],
+  }[attr];
+  starts.forEach(function (start, i) {
+    if (start >= length) return;
+    const end = (i + 1 < starts.length ? starts[i + 1] : length) - 1;
+    const current = access[0](start);
+    if (end >= start && (current === null || current === undefined)) access[1](start, end);
+  });
 }
 
 function formatContext_() {
@@ -189,8 +358,9 @@ function paragraphFormatIssues_(entry, rules, ctx) {
     if (rules.font) wrongValues_(fontsOf_(text, style), rules.font).forEach(function (font) { problems.push(change_(font, rules.font)); });
     if (level.size) wrongSizes_(sizesOf_(text, style), level.size).forEach(function (size) { problems.push(change_(number_(size) + ' pkt', number_(level.size) + ' pkt')); });
     if (level.bold && !isBold_(text, style)) problems.push(t_('format.notBold'));
-    if (level.uppercase && entry.text !== entry.text.toLocaleUpperCase()) problems.push(t_('format.notUpper'));
-    if (problems.length) issues.push({ kind: entry.heading === 'HEADING1' ? 'heading1' : 'heading2', detail: problems.join('; ') });
+    const lower = level.uppercase && entry.text !== entry.text.toLocaleUpperCase();
+    if (lower) problems.push(t_('format.notUpper'));
+    if (problems.length) issues.push({ kind: entry.heading === 'HEADING1' ? 'heading1' : 'heading2', detail: problems.join('; '), uppercase: !!lower });
     if (rules.noHeadingPeriod && /[^.]\.\s*$/.test(entry.text)) issues.push({ kind: 'headingPeriod', detail: '' });
     if (entry.heading === 'HEADING1' && rules.chapterNewPage && !startsOnNewPage_(entry, ctx)) issues.push({ kind: 'chapterPage', detail: '' });
     return issues;
