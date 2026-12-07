@@ -110,6 +110,15 @@ comes back by itself when you change the paragraph text, and "Restore all hidden
 everything. The university's **title page** is skipped – everything before the first page break
 (you can turn this off).
 
+**Progress** – a card above "Check the whole thesis" shows the word count, how many pages are left
+to the minimum from Requirements and the change since the last opening. Click it to see the words
+in each part of the thesis, a chart of the last 30 days and milestones (word thresholds, half and
+all of the minimum pages, all required parts, references and the whole thesis with nothing to
+fix). When a new milestone is reached, the panel shows a short congratulation – you can turn it
+off in the settings. The history (date and word count, up to 120 days) is saved in the document
+whenever you open the panel, so everyone who opens the document with Przybornik can see it; you
+can clear it in the settings.
+
 ### University requirements
 
 The default formatting and structure requirements come from the guidelines of the university the

@@ -38,7 +38,7 @@ const STYLE_ROLES = [
 ];
 
 function styleTitle_(text) {
-  return String(text || '').toLowerCase()
+  return String(text || '').toLowerCase().replace(/\s+/g, ' ')
     .replace(/^\s*(?:rozdzia\S*|chapter|cz\S{3})\s+(?:\d+|[ivxlc]+)(?=[\s.:–-]|$)\s*[.:–-]?\s*/, '')
     .replace(/^\s*\d+(?:\.\d+)*\.?\s+/, '')
     .replace(/[\s.:]+$/, '')

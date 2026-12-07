@@ -107,6 +107,14 @@ uwaga wraca sama, gdy zmienisz tekst akapitu, a „Przywróć wszystkie ukryte�
 **Strona tytułowa** od uczelni jest pomijana – wszystko przed pierwszym podziałem strony
 (można to wyłączyć).
 
+**Postęp** – karta nad „Sprawdź całą pracę” pokazuje liczbę słów, ile stron brakuje do minimum
+z Wymagań i przyrost od ostatniego otwarcia. Po kliknięciu: słowa w każdej części pracy, wykres
+z ostatnich 30 dni i etapy (progi słów, połowa i całe minimum stron, wszystkie wymagane części,
+bibliografia i cała praca bez uwag do poprawy). Przy nowym etapie panel pokazuje krótkie
+gratulacje – można je wyłączyć w ustawieniach. Historię (data i liczba słów, do 120 dni)
+Przybornik zapisuje w dokumencie, kiedy otwierasz panel, więc widzą ją wszyscy, którzy otwierają
+dokument z Przybornikiem; w ustawieniach można ją wyczyścić.
+
 ### Wymagania uczelni
 
 Domyślne wymagania formatowania i struktury pochodzą z regulaminu i poradnika uczelni, dla której

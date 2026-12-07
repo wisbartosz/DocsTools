@@ -1,0 +1,319 @@
+  let progress = null;
+
+  let progressRequest = 0;
+
+  async function loadProgress(checks, loud) {
+    const request = ++progressRequest;
+    $('progress-card').classList.add('refreshing');
+    try {
+      const data = await call('getProgress', checks || null);
+      if (request !== progressRequest) return;
+      progress = data;
+      renderProgress();
+      if (data.toast) showProgressToast(data.toast);
+      if (settings) {
+        settings.progressHistory = data.history;
+        renderProgressSettings();
+      }
+    } catch (e) {
+      console.warn(e);
+      if (loud && request === progressRequest) showMessage(errorText(e), 'error');
+    } finally {
+      if (request === progressRequest) $('progress-card').classList.remove('refreshing');
+    }
+  }
+
+  function progressChecks(award) {
+    const failed = module => {
+      const state = moduleStatus(module).state;
+      return state === 'none' || state === 'error';
+    };
+    const bibliography = moduleById('bibliography');
+    if (failed(bibliography)) return null;
+    let fix = 0;
+    for (let i = 0; i < CHECK_MODULES.length; i++) {
+      const module = CHECK_MODULES[i];
+      if (module.id !== 'aim' && failed(module)) {
+        fix = null;
+        break;
+      }
+      fix += moduleStatus(module).fix;
+    }
+    const data = bibliography.data();
+    return {
+      fix: fix,
+      bibFix: moduleStatus(bibliography).fix,
+      bibEntries: data && !data.noSection && data.stats ? data.stats.entries || 0 : 0,
+      award: !!award,
+    };
+  }
+
+  function progressDate(day) {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(UI_LANG === 'pl' ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'long' });
+  }
+
+  function progressAgo(days) {
+    return days === 1 ? t('progress.ago.yesterday') : countText('progress.ago.days', days);
+  }
+
+  function progressPagesText(data) {
+    if (!data.pages) return '';
+    if (data.minPages) return t(data.pages.exact ? 'progress.pagesOfExact' : 'progress.pagesOf', { count: formatNumber(data.pages.count), min: formatNumber(data.minPages) });
+    return countText(data.pages.exact ? 'progress.pages' : 'progress.pagesApprox', data.pages.count);
+  }
+
+  function progressDeltaText(data) {
+    if (!data.delta) return '';
+    const ago = progressAgo(data.delta.days);
+    if (!data.delta.words) return t('progress.delta.same', { ago: ago });
+    const words = countText('progress.words', Math.abs(data.delta.words));
+    return t(data.delta.words > 0 ? 'progress.delta.up' : 'progress.delta.down', { words: words, ago: ago });
+  }
+
+  function progressShare(data) {
+    if (!data.minPages || !data.pages) return null;
+    return Math.min(1, data.pages.count / data.minPages);
+  }
+
+  function progressBar(share, marks) {
+    const bar = el('span', 'progress-bar');
+    const fill = el('i');
+    fill.style.width = Math.round(share * 100) + '%';
+    bar.append(fill);
+    (marks || []).forEach(mark => {
+      const tick = el('span', 'progress-tick');
+      tick.style.left = Math.round(mark * 100) + '%';
+      bar.append(tick);
+    });
+    return bar;
+  }
+
+  function renderProgressCard() {
+    const card = $('progress-card');
+    card.classList.toggle('hidden', !progress);
+    if (!progress) return;
+    const summary = [countText('progress.words', progress.words)];
+    const pages = progressPagesText(progress);
+    if (pages) summary.push(pages);
+    $('progress-card-summary').textContent = summary.join(' · ');
+    const share = progressShare(progress);
+    const bar = $('progress-card-bar');
+    bar.innerHTML = '';
+    bar.classList.toggle('hidden', share === null);
+    if (share !== null) bar.append(progressBar(share));
+    const delta = progressDeltaText(progress);
+    $('progress-card-delta').textContent = delta;
+    $('progress-card-delta').classList.toggle('hidden', !delta);
+  }
+
+  function renderProgressTotal() {
+    const box = $('progress-total');
+    box.innerHTML = '';
+    const head = el('div', 'progress-total-head');
+    head.append(el('b', 'progress-total-count', formatNumber(progress.words)), el('span', 'muted', countText('progress.wordsUnit', progress.words)));
+    box.append(head);
+    const share = progressShare(progress);
+    if (share !== null) {
+      box.append(progressBar(share, [0.5]));
+      const legend = el('div', 'progress-legend muted small');
+      legend.append(el('span', '', countText(progress.pages.exact ? 'progress.pages' : 'progress.pagesApprox', progress.pages.count)), el('span', '', t('progress.minFrom', { min: formatNumber(progress.minPages) })));
+      box.append(legend);
+      const left = progress.minPages - progress.pages.count;
+      const perPage = progress.pages.count ? progress.words / progress.pages.count : 0;
+      box.append(el('div', 'small', left > 0
+        ? t('progress.left', { pages: formatNumber(Math.ceil(left)), words: countText('progress.words', Math.round(Math.ceil(left) * perPage / 100) * 100) })
+        : t(progress.minReached ? 'progress.minReached' : 'progress.minEstimated')));
+    } else if (progress.pages) {
+      box.append(el('div', 'muted small', progressPagesText(progress) + ' · ' + t('progress.noMin')));
+    } else if (!progress.minPages && progress.words) {
+      box.append(el('div', 'muted small', t('progress.noMin')));
+    }
+    const delta = progressDeltaText(progress);
+    if (delta) box.append(el('div', 'progress-delta small', delta));
+  }
+
+  function renderProgressParts() {
+    const box = $('progress-parts');
+    box.innerHTML = '';
+    const parts = progress.parts;
+    $('progress-parts-empty').classList.toggle('hidden', parts.length > 0);
+    box.classList.toggle('hidden', !parts.length);
+    const longest = parts.reduce((max, part) => Math.max(max, part.words), 0);
+    parts.forEach(part => {
+      const row = el('div', 'progress-part');
+      const number = el('span', 'progress-part-words', formatNumber(part.words));
+      if (part.delta) number.append(' ', el('span', part.delta > 0 ? 'progress-up' : 'progress-down', (part.delta > 0 ? '+' : '−') + formatNumber(Math.abs(part.delta))));
+      const title = el('span', 'progress-part-title', part.title || t('progress.untitled'));
+      title.title = title.textContent;
+      row.append(title, number, progressBar(longest ? part.words / longest : 0));
+      box.append(row);
+    });
+  }
+
+  function renderProgressChart() {
+    const box = $('progress-chart');
+    box.innerHTML = '';
+    const chart = progress.chart;
+    const points = chart.points;
+    $('progress-chart-empty').classList.toggle('hidden', points.length > 1);
+    $('progress-chart-card').classList.toggle('hidden', points.length < 2);
+    if (points.length < 2) return;
+    const width = 288;
+    const height = 80;
+    const values = points.map(point => point.words);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const x = day => Math.round(day / (chart.days - 1) * (width - 8)) + 4;
+    const y = words => max === min ? height / 2 : Math.round(height - 8 - (words - min) / (max - min) * (height - 18));
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', t('progress.chartLabel', { min: formatNumber(min), max: formatNumber(max) }));
+    svg.classList.add('progress-svg');
+    points.forEach((point, i) => {
+      if (!i) return;
+      const previous = points[i - 1];
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', x(previous.day));
+      line.setAttribute('y1', y(previous.words));
+      line.setAttribute('x2', x(point.day));
+      line.setAttribute('y2', y(point.words));
+      line.setAttribute('class', point.day - previous.day > 1 ? 'progress-gap' : 'progress-line');
+      svg.append(line);
+    });
+    points.forEach(point => {
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', x(point.day));
+      dot.setAttribute('cy', y(point.words));
+      dot.setAttribute('r', 3);
+      dot.setAttribute('class', 'progress-dot');
+      const title = document.createElementNS(ns, 'title');
+      title.textContent = progressDate(shiftDay(chart.from, point.day)) + ': ' + countText('progress.words', point.words);
+      dot.append(title);
+      svg.append(dot);
+    });
+    const labels = el('div', 'progress-axis muted');
+    labels.append(el('span', '', progressDate(chart.from)), el('span', '', t('progress.today')));
+    box.append(svg, labels);
+  }
+
+  function shiftDay(day, days) {
+    const [y, m, d] = day.split('-').map(Number);
+    const date = new Date(Date.UTC(y, m - 1, d) + days * 86400000);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function progressStageTitle(stage) {
+    const words = /^words(\d+)$/.exec(stage.id);
+    if (!words) return t('progress.stage.' + stage.id);
+    const count = Number(words[1]);
+    return count === 1000 ? t('progress.stage.firstWords', { count: formatNumber(count) }) : t('progress.stage.words', { count: formatNumber(count) });
+  }
+
+  function progressStageNote(stage) {
+    if (stage.done) return progressDate(stage.date);
+    const left = stage.left || {};
+    if (left.words !== undefined) return t('progress.left.words', { words: countText('progress.words', left.words) });
+    if (left.pages !== undefined) return t('progress.left.pages', { count: formatNumber(left.pages) });
+    if (left.confirm) return t('progress.left.confirm');
+    if (left.noEntries) return t('progress.left.noEntries');
+    if (left.missing) return t('progress.left.parts', { names: left.missing.join(', ') });
+    if (left.minWords) return t('progress.left.minWords', { count: formatNumber(left.minWords) });
+    if (left.fix !== undefined) return t('progress.left.fix', { fix: countText('progress.fix', left.fix) });
+    if (left.check) return t('progress.left.check');
+    return '';
+  }
+
+  function renderProgressStages() {
+    const box = $('progress-stages');
+    box.innerHTML = '';
+    $('progress-stages-count').textContent = t('progress.stagesCount', { reached: formatNumber(progress.reached), total: formatNumber(progress.stages.length) });
+    progress.stages.forEach(stage => {
+      const row = el('div', 'progress-stage' + (stage.done ? ' done' : ''));
+      const dot = el('span', 'progress-stage-dot');
+      if (stage.done) dot.innerHTML = CHECK_ICON;
+      const text = el('span', 'progress-stage-text');
+      text.append(el('span', '', progressStageTitle(stage)), el('span', 'muted small', progressStageNote(stage)));
+      row.append(dot, text);
+      box.append(row);
+    });
+  }
+
+  const CHECK_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+
+  function renderProgress() {
+    renderProgressCard();
+    if (!progress) return;
+    renderProgressTotal();
+    renderProgressParts();
+    renderProgressChart();
+    renderProgressStages();
+  }
+
+  function openProgress() {
+    switchTab('check');
+    showCheckView('progress');
+    renderProgress();
+    loadProgress(progressChecks(), true);
+  }
+
+  let progressToastShown = '';
+
+  function showProgressToast(toast) {
+    if (progressToastShown === toast.id) return;
+    const seen = () => {
+      if (progressToastShown === toast.id) return;
+      progressToastShown = toast.id;
+      call('markProgressSeen', toast.seen).catch(e => console.warn(e));
+    };
+    let text;
+    if (/^words\d+$/.test(toast.id)) {
+      text = toast.pages ? t('progress.toast.wordsPages', { count: formatNumber(toast.count), pages: formatNumber(toast.pages) })
+        : t('progress.toast.words', { count: formatNumber(toast.count) });
+    } else {
+      text = t('progress.toast.' + toast.id, { min: formatNumber(toast.min || 0) });
+    }
+    showToast(text, () => {
+      seen();
+      openProgress();
+    }, t('progress.toast.action'));
+    const shown = $('toast').textContent;
+    setTimeout(() => {
+      if (!$('toast').classList.contains('hidden') && $('toast').textContent === shown) seen();
+    }, 1500);
+  }
+
+  function renderProgressSettings() {
+    if (!settings) return;
+    $('progress-congrats-toggle').checked = settings.progressCongrats !== false;
+    const history = settings.progressHistory;
+    $('progress-history-text').textContent = history && history.days
+      ? t('settings.progress.historyInfo', { days: countText('progress.days', history.days), date: progressDate(history.since) })
+      : t('settings.progress.historyEmpty');
+    $('btn-clear-progress').disabled = busy || !history || !history.days;
+  }
+
+  let clearProgressArmed = null;
+
+  function armClearProgress() {
+    const button = $('btn-clear-progress');
+    if (clearProgressArmed) {
+      clearTimeout(clearProgressArmed);
+      clearProgressArmed = null;
+      button.textContent = t('settings.progress.clear');
+      run(async () => {
+        settings.progressHistory = await call('clearProgressHistory');
+        renderProgressSettings();
+        showMessage(t('settings.progress.cleared'), 'ok');
+        loadProgress(progressChecks(), true);
+      });
+      return;
+    }
+    button.textContent = t('settings.progress.clearConfirm');
+    clearProgressArmed = setTimeout(() => {
+      clearProgressArmed = null;
+      button.textContent = t('settings.progress.clear');
+    }, 5000);
+  }

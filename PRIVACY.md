@@ -15,6 +15,11 @@ Google.
   na Twoim koncie Google. Nie widzi ich autor ani inne osoby z dostępem do dokumentu.
 - Link do folderu ze źródłami, ustawienia dokumentu i ostatni wynik porównania
   „Cel i wnioski” zapisują się we właściwościach dokumentu.
+- Historia postępu (data i liczba słów z dni, w których otwarto panel, do 120 dni wstecz),
+  liczby słów w częściach pracy i daty zdobytych etapów zapisują się we właściwościach
+  dokumentu. Widzi je każdy, kto otwiera ten dokument z Przybornikiem. Historię można
+  wyczyścić w ustawieniach. Włączenie gratulacji i lista już pokazanych etapów zapisują się
+  w ustawieniach użytkownika.
 - Teksty wyciągnięte ze źródeł zapisują się na Twoim Dysku Google, w folderze
   `PDZ – dane` wewnątrz folderu ze źródłami.
 
@@ -69,6 +74,11 @@ account.
   see them.
 - The sources folder link, document settings and the last "Aims and conclusions" result are
   stored in the document properties.
+- The progress history (the date and word count from the days the panel was opened, up to
+  120 days back), word counts of the thesis parts and the dates of reached milestones are
+  stored in the document properties. Anyone who opens the document with the toolkit can see
+  them. You can clear the history in the settings. Whether congratulations are on and the
+  list of milestones already shown are stored in your user properties.
 - Text extracted from your sources is saved in your Google Drive, in the `PDZ – dane`
   folder inside your sources folder.
 

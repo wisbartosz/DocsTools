@@ -145,6 +145,11 @@
         </label>
         <button id="btn-open-rules" class="btn-tonal icon-label" title="<?= t_('check.rules') ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span><?= t_('check.rulesShort') ?></span></button>
       </div>
+      <button id="progress-card" class="progress-card hidden">
+        <span class="progress-card-head"><b><?= t_('progress.title') ?></b><span id="progress-card-summary" class="muted small"></span><span class="module-chevron"></span></span>
+        <span id="progress-card-bar"></span>
+        <span id="progress-card-delta" class="muted small"></span>
+      </button>
       <button id="btn-check-all" class="primary wide with-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span id="check-all-label"><?= t_('check.all') ?></span></button>
       <div id="check-last" class="muted small center"></div>
       <div id="check-counters" class="counters hidden">
@@ -231,6 +236,25 @@
         <span><span class="sev sev-fix" aria-hidden="true"></span><?= t_('check.level.fix') ?></span>
         <span><span class="sev sev-review" aria-hidden="true"></span><?= t_('check.level.review') ?></span>
       </div>
+    </div>
+
+    <div id="check-progress" class="check-view hidden">
+      <div class="view-head">
+        <button class="icon-btn btn-view-back" aria-label="<?= t_('check.back') ?>" title="<?= t_('check.back') ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span class="view-title"><?= t_('progress.title') ?></span>
+      </div>
+      <div id="progress-total" class="progress-box"></div>
+      <h4 class="progress-head"><?= t_('progress.parts') ?></h4>
+      <div id="progress-parts" class="progress-box progress-list"></div>
+      <div id="progress-parts-empty" class="muted small hidden"><?= t_('progress.noParts') ?></div>
+      <div class="muted small"><?= t_('progress.partsNote') ?></div>
+      <h4 class="progress-head"><?= t_('progress.chart') ?></h4>
+      <div id="progress-chart-card" class="progress-box"><div id="progress-chart"></div></div>
+      <div id="progress-chart-empty" class="muted small hidden"><?= t_('progress.chartEmpty') ?></div>
+      <div class="muted small"><?= t_('progress.chartNote') ?></div>
+      <h4 class="progress-head"><?= t_('progress.stages') ?> <span id="progress-stages-count" class="muted"></span></h4>
+      <div id="progress-stages" class="progress-box progress-list"></div>
+      <div class="muted small"><?= t_('progress.stagesNote') ?></div>
     </div>
 
     <div id="check-rules" class="check-view hidden">
@@ -427,6 +451,18 @@
       <div id="ai-scope" class="card-body muted small"><?= t_('settings.ai.scope') ?></div>
     </div>
 
+    <div class="settings-card">
+      <div class="card-title"><?= t_('settings.card.progress') ?></div>
+      <label class="card-toggle">
+        <span class="card-main"><span><?= t_('settings.progress.congrats') ?></span><span class="muted small"><?= t_('settings.progress.congratsHint') ?></span></span>
+        <input id="progress-congrats-toggle" type="checkbox" checked>
+      </label>
+      <div class="card-row">
+        <span class="card-main"><span><?= t_('settings.progress.history') ?></span><span id="progress-history-text" class="muted small"></span></span>
+        <button id="btn-clear-progress" class="link strong danger"><?= t_('settings.progress.clear') ?></button>
+      </div>
+    </div>
+
     <div id="gemini-card" class="settings-card">
       <div class="card-title"><?= t_('settings.card.gemini') ?></div>
       <div id="gemini-off" class="card-body">
@@ -539,6 +575,7 @@
 <?!= includeScript_('ClientResults'); ?>
 <?!= includeScript_('ClientRules'); ?>
 <?!= includeScript_('ClientModules'); ?>
+<?!= includeScript_('ClientProgress'); ?>
 <?!= includeScript_('ClientPreview'); ?>
 <?!= includeScript_('ClientInit'); ?>
   </script>

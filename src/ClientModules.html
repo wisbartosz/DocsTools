@@ -999,8 +999,8 @@
     const previous = currentModule;
     const wide = UI_MODE === 'window';
     checkView = name;
-    ['overview', 'module', 'rules'].forEach(view => {
-      const visible = view === name || (wide && name !== 'rules' && view !== 'rules');
+    ['overview', 'module', 'rules', 'progress'].forEach(view => {
+      const visible = view === name || (wide && name !== 'rules' && (view === 'overview' || (view === 'module' && name !== 'progress')));
       $('check-' + view).classList.toggle('hidden', !visible);
     });
     scrollToTop($('check-' + name));
@@ -1096,6 +1096,7 @@
       $('check-all-label').textContent = t('check.all');
       renderOverview();
     }
+    loadProgress(progressChecks(true));
   }
 
   function renderFilters() {

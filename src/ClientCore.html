@@ -52,11 +52,11 @@
     box.className = 'message' + (kind ? ' ' + kind : '');
   }
 
-  function showToast(text, undo) {
+  function showToast(text, undo, label) {
     const toast = $('toast');
     toast.textContent = text;
     if (undo) {
-      const button = el('button', 'toast-action', t('ignore.undo'));
+      const button = el('button', 'toast-action', label || t('ignore.undo'));
       button.addEventListener('click', e => {
         e.stopPropagation();
         hideToast();

@@ -35,6 +35,8 @@ function getSettings() {
     aiNoticeAccepted: userProps_().getProperty(PROP.AI_NOTICE) === 'true',
     aiEnabled: aiEnabled_(),
     aiThesis: aiThesisSetting_(),
+    progressCongrats: progressCongratsOn_(),
+    progressHistory: getProgressHistoryInfo(),
     uiLanguageSetting: savedUiLanguage_(),
     updateUrl: updateUrl_(),
     sourceFolderId: folderId,

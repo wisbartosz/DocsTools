@@ -1,8 +1,8 @@
 {
-  "version": "0.30.0",
-  "tag": "v0.30.0",
+  "version": "0.31.0",
+  "tag": "v0.31.0",
   "notes": {
-    "pl": "Nowy moduł „Uwagi redakcyjne” w „Sprawdź”: wskazuje kolokwializmy, zdania od 40 słów (próg zmienisz w Wymaganiach) i powtórzenia tego samego słowa blisko siebie. Niczego nie zmienia i nie podpowiada zamienników.",
-    "en": "New \"Editorial remarks\" module in \"Check\": it points out colloquialisms, sentences of 40 words or more (you can change the limit in Requirements) and the same word repeated close together. It changes nothing and suggests no replacements."
+    "pl": "Nowy „Postęp” w „Sprawdź”: liczba słów i stron wobec minimum z Wymagań, słowa w częściach pracy, wykres z 30 dni i etapy z krótkimi gratulacjami (można je wyłączyć w Ustawieniach). Historia zapisuje się w dokumencie.",
+    "en": "New \"Progress\" in \"Check\": word and page count against the minimum from Requirements, words in each part of the thesis, a 30-day chart and milestones with short congratulations (you can turn them off in the settings). The history is saved in the document."
   }
 }
