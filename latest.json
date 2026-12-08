@@ -1,8 +1,8 @@
 {
-  "version": "1.1.1",
-  "tag": "v1.1.1",
+  "version": "1.1.2",
+  "tag": "v1.1.2",
   "notes": {
-    "pl": "Poprawka 1.1.1: Struktura i Postęp rozpoznają bibliografię tak samo jak pozostałe moduły. Rozdział „Literatura przedmiotu” z tekstem nie jest już brany za wymaganą bibliografię – w szkicu bez bibliografii widać, że jej brakuje, a w gotowej pracy znika fałszywa uwaga o kolejności części.",
-    "en": "Fix 1.1.1: Structure and Progress recognise the bibliography the same way as the other modules. A \"Literatura przedmiotu\" chapter with text no longer counts as the required bibliography – a draft without one shows it as missing, and a false part-order remark disappears."
+    "pl": "Poprawka 1.1.2: porządek w kodzie sprawdzania polskiej typografii, bez zmian w działaniu.",
+    "en": "Fix 1.1.2: tidier code for the Polish typography check, no change in behaviour."
   }
 }
