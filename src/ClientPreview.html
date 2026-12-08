@@ -48,19 +48,52 @@
 
   function showSourcePreview(citations, index, onBack, kind) {
     const root = $('preview');
+    const opener = preview ? preview.opener : document.activeElement;
     if (preview && preview.doc) preview.doc.destroy();
-    preview = { citations: citations, labels: PREVIEW_LABELS[kind] || PREVIEW_LABELS.answer, index: -1, onBack: onBack, seq: 0, doc: null, docId: null, docUrl: null, docOpened: 0, scale: 1, highlight: null, pages: [], observer: null, cache: {} };
+    preview = { citations: citations, labels: PREVIEW_LABELS[kind] || PREVIEW_LABELS.answer, index: -1, onBack: onBack, opener: onBack ? opener : null, seq: 0, doc: null, docId: null, docUrl: null, docOpened: 0, scale: 1, highlight: null, pages: [], observer: null, cache: {} };
     root.replaceChildren(previewSkeleton(onBack, PREVIEW_LABELS[kind] || PREVIEW_LABELS.answer));
     root.classList.remove('hidden');
+    if (onBack) {
+      root.setAttribute('role', 'dialog');
+      root.setAttribute('aria-modal', 'true');
+      root.setAttribute('aria-labelledby', 'preview-name');
+      setPreviewBackgroundInert(root, true);
+      root.querySelector('.preview-back').focus();
+    }
     showPreviewCitation(index);
   }
 
+  function closeSourcePreview() {
+    const done = preview.onBack;
+    const opener = preview.opener;
+    hideSourcePreview();
+    done();
+    if (opener && opener.isConnected) opener.focus();
+  }
+
   function hideSourcePreview() {
+    const root = $('preview');
     if (preview && preview.doc) preview.doc.destroy();
     if (preview && preview.observer) preview.observer.disconnect();
     preview = null;
-    $('preview').classList.add('hidden');
-    $('preview').replaceChildren();
+    setPreviewBackgroundInert(root, false);
+    ['role', 'aria-modal', 'aria-labelledby'].forEach(name => root.removeAttribute(name));
+    root.classList.add('hidden');
+    root.replaceChildren();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !preview || !preview.onBack) return;
+    e.preventDefault();
+    closeSourcePreview();
+  });
+
+  function setPreviewBackgroundInert(root, on) {
+    for (let node = root; node.parentElement && node !== document.body; node = node.parentElement) {
+      Array.from(node.parentElement.children).forEach(sibling => {
+        if (sibling !== node) sibling.inert = on;
+      });
+    }
   }
 
   const PREVIEW_LABELS = {
@@ -75,7 +108,7 @@
     if (onBack) {
       const back = el('button', 'link preview-back', t(labels.back));
       back.prepend(previewIcon('M15 6l-6 6 6 6'));
-      back.addEventListener('click', () => { const done = preview.onBack; hideSourcePreview(); done(); });
+      back.addEventListener('click', closeSourcePreview);
       bar.append(back, el('span', 'preview-sep'));
     }
     const name = el('span', 'preview-name');
@@ -150,6 +183,7 @@
 
   function renderPreviewCards() {
     const list = $('preview-cards');
+    const focused = Array.from(list.children).indexOf(document.activeElement);
     list.replaceChildren();
     preview.citations.forEach((c, i) => {
       const card = el('button', 'preview-card' + (i === preview.index ? ' active' : ''));
@@ -161,6 +195,7 @@
       card.addEventListener('click', () => showPreviewCitation(i));
       list.append(card);
     });
+    if (focused >= 0 && list.children[focused]) list.children[focused].focus();
   }
 
   function previewBanner(text, kind, action) {

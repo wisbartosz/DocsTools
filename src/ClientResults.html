@@ -281,8 +281,9 @@
     const li = el('li', 'result-item' + (hidden ? ' ignored' : ''));
     const showable = spec.showable ? spec.showable(item) : item.showable;
     const snippet = el('div', 'result-snippet' + (showable ? '' : ' static'));
+    const showButton = showable ? el('button', 'link', t('typo.show')) : null;
     if (spec.snippet) {
-      spec.snippet(item, snippet);
+      spec.snippet(item, snippet, showButton);
     } else if (typeof item.replacement === 'string') {
       const change = el('div', 'fix-change');
       change.append(el('span', 'fix-before', item.preview), el('span', 'fix-arrow', '→'), el('span', 'fix-after', item.replacement));
@@ -293,20 +294,27 @@
     }
     if (showable) {
       snippet.title = t('typo.show');
-      snippet.tabIndex = 0;
-      snippet.setAttribute('role', 'button');
       const show = () => {
         if (busy) return;
         hideMessage();
         call(spec.showFn, item.ref).catch(e => showMessage(errorText(e), 'error'));
       };
       snippet.addEventListener('click', show);
-      snippet.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
+      if (showButton.parentNode) {
+        showButton.addEventListener('click', e => {
+          e.stopPropagation();
           show();
-        }
-      });
+        });
+      } else {
+        snippet.tabIndex = 0;
+        snippet.setAttribute('role', 'button');
+        snippet.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            show();
+          }
+        });
+      }
     }
     if (hidden) snippet.prepend(el('span', 'result-label', t(spec.kindKey + group.kind + '.title')));
     li.append(snippet);

@@ -117,14 +117,14 @@
     showable: () => true,
     empty: data => (data.noSources ? t('close.noSources') : data.off ? t('close.off') : ''),
     notes: data => [t('close.stats', data.stats), t('close.disclaimer')],
-    snippet: (item, node) => renderClosenessItem(item, node),
+    snippet: (item, node, showInDocument) => renderClosenessItem(item, node, showInDocument),
   };
 
   function renderCloseness() {
     renderCheckResult(CLOSENESS_SPEC);
   }
 
-  function renderClosenessItem(item, node) {
+  function renderClosenessItem(item, node, showInDocument) {
     const thesis = markedText(item.thesis);
     const source = item.source;
     const meta = el('div', 'close-meta');
@@ -136,6 +136,7 @@
       openClosenessPreview(item);
     });
     show.addEventListener('keydown', e => e.stopPropagation());
+    if (showInDocument) meta.append(showInDocument);
     meta.append(show);
     if (UI_MODE !== 'window') {
       node.append(thesis, meta);
@@ -206,7 +207,7 @@
     showable: item => !!item.ref,
     empty: data => (data.disabled ? t('aim.disabled.kept') : !data.result ? t('aim.notRun') : data.result.noAims ? t('aim.noAims') : aimNothingFound(data) ? t('aim.noneVerified') : ''),
     notes: data => aimNotes(data.result),
-    snippet: (item, node) => renderAimItem(item, node),
+    snippet: (item, node, showInDocument) => renderAimItem(item, node, showInDocument),
   };
 
   function aimNothingFound(data) {
@@ -305,10 +306,15 @@
     if (!thesisOn()) await checkAim();
   }
 
-  function renderAimItem(item, node) {
+  function renderAimItem(item, node, showInDocument) {
     if (item.label) node.append(el('span', 'result-label', item.label));
     node.append(el('div', 'aim-quote', item.preview));
     if (item.gap) node.append(el('div', 'aim-gap', item.gap));
+    if (showInDocument && item.answers && item.answers.length) {
+      const line = el('div', 'aim-show');
+      line.append(showInDocument);
+      node.append(line);
+    }
     (item.answers || []).forEach(answer => {
       const line = el('div', 'aim-answer');
       const text = answer.text.length > AIM_ANSWER_CHARS ? answer.text.slice(0, AIM_ANSWER_CHARS) + '…' : answer.text;

@@ -1,8 +1,8 @@
 {
-  "version": "1.1.4",
-  "tag": "v1.1.4",
+  "version": "1.1.5",
+  "tag": "v1.1.5",
   "notes": {
-    "pl": "Poprawka 1.1.4: Wymagania zapisują się w całości jednym wywołaniem – szybciej i bez częściowego zapisu przy błędzie.",
-    "en": "Fix 1.1.4: Requirements are saved in one call – faster and never half-saved after an error."
+    "pl": "Poprawka 1.1.5: podgląd źródła obsługuje fokus i Escape, a wyniki Bliskości źródeł oraz Celu i wniosków mają osobny przycisk „Pokaż w dokumencie”.",
+    "en": "Fix 1.1.5: the source preview handles focus and Escape, and Source closeness and Aim results get a separate “Show in the document” button."
   }
 }
