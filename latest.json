@@ -1,8 +1,8 @@
 {
-  "version": "1.1.7",
-  "tag": "v1.1.7",
+  "version": "1.1.8",
+  "tag": "v1.1.8",
   "notes": {
-    "pl": "Poprawka 1.1.7: przy przejściu do innej zakładki fokus klawiatury trafia na nową zakładkę, a nie na początek strony.",
-    "en": "Fix 1.1.7: switching to another tab moves keyboard focus to the new tab instead of the top of the page."
+    "pl": "Poprawka 1.1.8: przykłady pytań na ekranie startowym Asystenta nie wpisują się do ukrytego pola; porządek w kodzie panelu.",
+    "en": "Fix 1.1.8: example questions on the Assistant start screen no longer fill the hidden question box; panel code cleanup."
   }
 }

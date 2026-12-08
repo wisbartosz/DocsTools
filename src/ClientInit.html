@@ -113,7 +113,7 @@
 
   setInfoTip($('model-info'), t('settings.model.hint'));
 
-  $('model-info').innerHTML = document.querySelector('#module-info').innerHTML;
+  $('model-info').innerHTML = INFO_TIP_ICON;
 
   $('btn-check-update').addEventListener('click', () => runInBackground($('btn-check-update'), () => checkForUpdate(true)));
 
@@ -147,20 +147,9 @@
 
   setInfoTip($('import-info'), t('format.rules.importHint'));
 
-  $('import-info').innerHTML = $('module-info').innerHTML;
+  $('import-info').innerHTML = INFO_TIP_ICON;
 
-  ['module-info', 'model-info', 'import-info'].forEach(id => {
-    const tip = $(id);
-    tip.addEventListener('click', () => tip.classList.toggle('pinned'));
-    tip.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        tip.classList.toggle('pinned');
-      }
-      if (e.key === 'Escape') tip.classList.remove('pinned');
-    });
-    tip.addEventListener('blur', () => tip.classList.remove('pinned'));
-  });
+  ['module-info', 'model-info', 'import-info'].forEach(id => bindInfoTip($(id)));
 
   $('btn-open-rules').addEventListener('click', () => openRules());
 
@@ -238,7 +227,7 @@
     $('question').focus();
   });
 
-  document.querySelectorAll('.example-chip').forEach(chip => chip.addEventListener('click', () => {
+  document.querySelectorAll('button.example-chip').forEach(chip => chip.addEventListener('click', () => {
     $('question').value = chip.textContent;
     hideFragmentHint();
     $('question').focus();

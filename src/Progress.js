@@ -4,7 +4,6 @@ const PROGRESS_STAGES_PROP = 'progressStages';
 const PROGRESS_PAGES_PROP = 'progressPages';
 const PROGRESS_SEEN_PROP = 'progressSeen';
 const PROGRESS_CONGRATS_PROP = 'progressCongrats';
-const PROGRESS_STAGES = ['halfPages', 'parts', 'minPages', 'bibClean', 'allClean'];
 const PROGRESS_STAGE_RANK = { halfPages: 7, parts: 8, bibClean: 12, minPages: 20, allClean: 30 };
 const PROGRESS_WORD_MARKS = [1000, 5000, 10000];
 const PROGRESS_WORD_STEP = 5000;

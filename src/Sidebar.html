@@ -289,7 +289,7 @@
         <label class="rules-check check-option"><input id="skip-title-page" type="checkbox" checked> <?= t_('check.skipTitle') ?></label>
         <div class="muted small"><?= t_('check.skipTitleHint') ?></div>
       </section>
-      <section id="structure-rules" class="rules-pane" data-pane="structure">
+      <section class="rules-pane" data-pane="structure">
         <h4 class="rules-pane-title"><?= t_('structure.rules.title') ?></h4>
         <div class="muted small rules-pane-hint"><?= t_('structure.rules.hint') ?></div>
         <div class="rules-grid">
@@ -308,7 +308,7 @@
           <label for="srule-min-pages"><?= t_('structure.rules.minPages') ?></label><input id="srule-min-pages" type="number" min="0" step="1">
         </div>
       </section>
-      <section id="bib-rules" class="rules-pane" data-pane="bibliography">
+      <section class="rules-pane" data-pane="bibliography">
         <h4 class="rules-pane-title"><?= t_('bib.rules.title') ?></h4>
         <div class="rules-grid">
           <b class="rules-head"><?= t_('bib.rules.groupCount') ?></b>
@@ -327,7 +327,7 @@
         </div>
         <div class="muted small rules-pane-hint"><?= t_('bib.rules.closenessHint') ?></div>
       </section>
-      <section id="format-rules" class="rules-pane" data-pane="format">
+      <section class="rules-pane" data-pane="format">
         <h4 class="rules-pane-title"><?= t_('format.rules.title') ?></h4>
       <div class="muted small rules-pane-hint"><?= t_('format.rules.hint') ?></div>
       <div class="rules-grid">
@@ -520,7 +520,7 @@
       <div id="update-available" class="card-body hidden">
         <div id="update-notes" class="update-notes hidden"></div>
         <button id="btn-install-update" class="primary"><?= t_('update.install') ?></button>
-        <div id="update-install-hint" class="muted small"><?= t_('update.installHint') ?></div>
+        <div class="muted small"><?= t_('update.installHint') ?></div>
       </div>
       <div class="card-body small"><a id="link-installer" href="#" target="_blank"><?= t_('update.openInstaller') ?></a></div>
     </div>
