@@ -32,6 +32,8 @@
     $('btn-test').disabled = busy || !settings.hasApiKey || !settings.model;
     const hasFolder = !!(settings.sourceFolderId && settings.sourceFolderName);
     $('sources-no-folder').classList.toggle('hidden', hasFolder);
+    $('sources-no-folder-text').textContent = t(settings.sourceFolderId ? 'settings.folder.inaccessible' : 'sources.noFolder');
+    $('btn-sources-folder').textContent = t(settings.sourceFolderId ? 'settings.change' : 'assistant.start.folderAction');
     $('sources-content').classList.toggle('hidden', !hasFolder);
     const hasFolderId = !!settings.sourceFolderId;
     if (editorState.folder !== hasFolderId) $('folder-editor').classList.toggle('hidden', hasFolderId);

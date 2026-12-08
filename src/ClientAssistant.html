@@ -340,8 +340,9 @@
     const keyParts = t('assistant.start.keyTodo').split('{link}');
     keyTodo.append(keyParts[0], keyLink, keyParts[1] || '');
     const steps = [
-      { done: hasFolder, title: 'assistant.start.folder', detail: hasFolder ? folderDetail : t('assistant.start.folderTodo'),
-        action: 'assistant.start.folderAction', run: () => openEditor('folder-editor', 'folder-input'), hint: 'assistant.start.needFolder' },
+      { done: hasFolder, title: 'assistant.start.folder',
+        detail: hasFolder ? folderDetail : t(settings.sourceFolderId ? 'settings.folder.inaccessible' : 'assistant.start.folderTodo'),
+        action: settings.sourceFolderId ? 'settings.change' : 'assistant.start.folderAction', run: () => openEditor('folder-editor', 'folder-input'), hint: 'assistant.start.needFolder' },
       { done: hasSources, title: 'assistant.start.sources',
         detail: hasSources ? t('assistant.start.sourcesDone', { count: assistant.sources.length }) : t('assistant.start.sourcesTodo'),
         action: 'assistant.start.sourcesAction', needs: hasFolder, hint: 'assistant.start.needSources',
