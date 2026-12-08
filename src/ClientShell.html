@@ -54,6 +54,7 @@
   function switchTab(name) {
     const current = document.querySelector('.panel:not(.hidden)');
     if (current && current.id !== 'tab-settings' && current.id !== 'tab-' + name) previousTab = current.id.replace('tab-', '');
+    const focusLost = !!current && current.id !== 'tab-' + name && current.contains(document.activeElement);
     document.querySelectorAll('.tab').forEach(tab => {
       tab.classList.toggle('active', tab.dataset.tab === name);
       if (tab.dataset.tab === name) tab.setAttribute('aria-current', 'page');
@@ -64,6 +65,11 @@
       renderAssistantTab();
     }
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+    if (focusLost) {
+      const panel = $('tab-' + name);
+      panel.tabIndex = -1;
+      panel.focus({ preventScroll: true });
+    }
     $('btn-feedback').classList.toggle('active', name === 'feedback');
     const lastTurn = name === 'assistant' && activeThread ? activeThread.turnsElement.lastElementChild : null;
     if (lastTurn) lastTurn.scrollIntoView({ block: 'start' });

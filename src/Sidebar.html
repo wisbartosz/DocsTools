@@ -41,7 +41,7 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <div id="preview" class="preview hidden"></div>
 
-  <section id="tab-assistant" class="panel hidden">
+  <section id="tab-assistant" class="panel hidden" aria-label="<?= t_('tab.assistant') ?>">
     <div id="assistant-start" class="assistant-start hidden">
       <div class="start-title"><?= t_('assistant.start.title') ?></div>
       <div class="muted small"><?= t_('assistant.start.text') ?></div>
@@ -134,7 +134,7 @@
     </div>
   </section>
 
-  <section id="tab-check" class="panel">
+  <section id="tab-check" class="panel" aria-label="<?= t_('tab.check') ?>">
     <div id="check-overview" class="check-view">
       <div class="check-top">
         <label class="chip-select"><span class="visually-hidden"><?= t_('check.type') ?></span>
@@ -394,7 +394,7 @@
     </div>
   </section>
 
-  <section id="tab-sources" class="panel hidden">
+  <section id="tab-sources" class="panel hidden" aria-label="<?= t_('tab.sources') ?>">
     <div id="sources-no-folder" class="info-note hidden">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
       <span><span id="sources-no-folder-text"><?= t_('sources.noFolder') ?></span> <button id="btn-sources-folder" class="link inline-link"><?= t_('assistant.start.folderAction') ?></button></span>
@@ -417,7 +417,7 @@
     </div>
   </section>
 
-  <section id="tab-settings" class="panel hidden">
+  <section id="tab-settings" class="panel hidden" aria-label="<?= t_('tab.settings') ?>">
     <div class="view-head settings-head">
       <button id="btn-settings-back" class="icon-btn settings-back" aria-label="<?= t_('check.back') ?>" title="<?= t_('check.back') ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <span class="view-title"><?= t_('tab.settings') ?></span>
@@ -527,7 +527,7 @@
     <div class="muted small"><?= t_('settings.autosave') ?></div>
   </section>
 
-  <section id="tab-feedback" class="panel hidden">
+  <section id="tab-feedback" class="panel hidden" aria-label="<?= t_('feedback.open') ?>">
     <h3><?= t_('feedback.title') ?></h3>
     <div class="muted small"><?= t_('feedback.hint') ?></div>
     <textarea id="feedback-message" rows="7" maxlength="5000" placeholder="<?= t_('feedback.placeholder') ?>"></textarea>
