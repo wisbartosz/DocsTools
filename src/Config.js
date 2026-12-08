@@ -154,3 +154,31 @@ function writeRulesProp_(prop, rules, defaults) {
   else docProps_().setProperty(prop, JSON.stringify(rules));
   return { rules: rules, isDefault: isDefault };
 }
+
+function saveRequirementRules(input) {
+  const source = input || {};
+  const structure = normalizeStructureRules_(source.structure);
+  const parts = {
+    format: [FORMAT_RULES_PROP, normalizeFormatRules_(source.format), defaultFormatRules_()],
+    structure: [STRUCTURE_RULES_PROP, structure, defaultStructureRules_(structure.type)],
+    bibliography: [BIB_RULES_PROP, normalizeBibliographyRules_(source.bibliography), getDefaultBibliographyRules()],
+    style: [STYLE_RULES_PROP, normalizeStyleRules_(source.style), getDefaultStyleRules()],
+    editorial: [EDIT_RULES_PROP, normalizeEditorialRules_(source.editorial), getDefaultEditorialRules()],
+  };
+  const values = {};
+  values[STRUCTURE_TYPE_PROP] = structure.type;
+  const removed = [];
+  const result = {};
+  Object.keys(parts).forEach(function (key) {
+    const prop = parts[key][0];
+    const rules = parts[key][1];
+    const isDefault = JSON.stringify(rules) === JSON.stringify(parts[key][2]);
+    if (isDefault) removed.push(prop);
+    else values[prop] = JSON.stringify(rules);
+    result[key] = { rules: rules, isDefault: isDefault };
+  });
+  const props = docProps_();
+  props.setProperties(values);
+  removed.forEach(function (prop) { props.deleteProperty(prop); });
+  return result;
+}

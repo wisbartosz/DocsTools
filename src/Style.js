@@ -300,7 +300,3 @@ function getStyleRules() {
   const saved = readStyleRules_();
   return { rules: saved || getDefaultStyleRules(), isDefault: !saved };
 }
-
-function saveStyleRules(input) {
-  return writeRulesProp_(STYLE_RULES_PROP, normalizeStyleRules_(input), getDefaultStyleRules());
-}

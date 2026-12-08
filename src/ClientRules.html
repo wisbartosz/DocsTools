@@ -196,21 +196,23 @@
   async function saveAllRules() {
     closePartEditor();
     renderParts();
-    const format = await call('saveFormatRules', readFormatRules());
-    fillFormatRules(format.rules);
-    setRulesDefault('format', format.isDefault);
-    const saved = await call('saveStructureRules', readStructureRules());
-    fillStructureRules(saved.rules);
-    setRulesDefault('structure', saved.isDefault);
-    const bibliographyRules = await call('saveBibliographyRules', readBibliographyRules());
-    fillBibliographyRules(bibliographyRules.rules);
-    setRulesDefault('bib', bibliographyRules.isDefault);
-    const styleRules = await call('saveStyleRules', readRuleFields(STYLE_RULE_FIELDS));
-    fillRuleFields(STYLE_RULE_FIELDS, styleRules.rules);
-    setRulesDefault('style', styleRules.isDefault);
-    const editorialRules = await call('saveEditorialRules', readRuleFields(EDITORIAL_RULE_FIELDS));
-    fillRuleFields(EDITORIAL_RULE_FIELDS, editorialRules.rules);
-    setRulesDefault('editorial', editorialRules.isDefault);
+    const saved = await call('saveRequirementRules', {
+      format: readFormatRules(),
+      structure: readStructureRules(),
+      bibliography: readBibliographyRules(),
+      style: readRuleFields(STYLE_RULE_FIELDS),
+      editorial: readRuleFields(EDITORIAL_RULE_FIELDS),
+    });
+    fillFormatRules(saved.format.rules);
+    setRulesDefault('format', saved.format.isDefault);
+    fillStructureRules(saved.structure.rules);
+    setRulesDefault('structure', saved.structure.isDefault);
+    fillBibliographyRules(saved.bibliography.rules);
+    setRulesDefault('bib', saved.bibliography.isDefault);
+    fillRuleFields(STYLE_RULE_FIELDS, saved.style.rules);
+    setRulesDefault('style', saved.style.isDefault);
+    fillRuleFields(EDITORIAL_RULE_FIELDS, saved.editorial.rules);
+    setRulesDefault('editorial', saved.editorial.isDefault);
     hideRulesImport();
     setRulesDirty(false);
     showMessage(t('structure.rules.saved'), 'ok');

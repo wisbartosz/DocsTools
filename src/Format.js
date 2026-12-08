@@ -40,10 +40,6 @@ function currentFormatRules_() {
   return readFormatRules_() || defaultFormatRules_();
 }
 
-function saveFormatRules(input) {
-  return writeRulesProp_(FORMAT_RULES_PROP, normalizeFormatRules_(input), defaultFormatRules_());
-}
-
 function readFormatRules_() {
   return readRulesProp_(FORMAT_RULES_PROP, normalizeFormatRules_);
 }

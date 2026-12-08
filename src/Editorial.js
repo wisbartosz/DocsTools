@@ -189,7 +189,3 @@ function getEditorialRules() {
   const saved = readEditorialRules_();
   return { rules: saved || getDefaultEditorialRules(), isDefault: !saved };
 }
-
-function saveEditorialRules(input) {
-  return writeRulesProp_(EDIT_RULES_PROP, normalizeEditorialRules_(input), getDefaultEditorialRules());
-}

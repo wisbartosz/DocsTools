@@ -1,6 +1,6 @@
 const APP_SHORT_NAME = 'PDZ';
 const APP_NAME = 'Przybornik dyplomowanej Żabki';
-const APP_VERSION = '1.1.3';
+const APP_VERSION = '1.1.4';
 
 function onOpen() {
   DocumentApp.getUi()

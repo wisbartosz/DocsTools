@@ -431,10 +431,6 @@ function getDefaultBibliographyRules() {
   return normalizeBibliographyRules_(BIB_DEFAULT_RULES);
 }
 
-function saveBibliographyRules(input) {
-  return writeRulesProp_(BIB_RULES_PROP, normalizeBibliographyRules_(input), getDefaultBibliographyRules());
-}
-
 function readBibliographyRules_() {
   return readRulesProp_(BIB_RULES_PROP, normalizeBibliographyRules_);
 }

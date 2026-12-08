@@ -1,8 +1,8 @@
 {
-  "version": "1.1.3",
-  "tag": "v1.1.3",
+  "version": "1.1.4",
+  "tag": "v1.1.4",
   "notes": {
-    "pl": "Poprawka 1.1.3: porządek w kodzie Asystenta, bez zmian w działaniu.",
-    "en": "Fix 1.1.3: tidier Assistant code, no change in behaviour."
+    "pl": "Poprawka 1.1.4: Wymagania zapisują się w całości jednym wywołaniem – szybciej i bez częściowego zapisu przy błędzie.",
+    "en": "Fix 1.1.4: Requirements are saved in one call – faster and never half-saved after an error."
   }
 }
