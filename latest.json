@@ -1,8 +1,8 @@
 {
-  "version": "1.0.0",
-  "tag": "v1.0.0",
+  "version": "1.1.0",
+  "tag": "v1.1.0",
   "notes": {
-    "pl": "Wersja 1.0: przegląd całego Przybornika. Poprawione rozpoznawanie części pracy (np. rozdział „Przegląd literatury” jest sprawdzany, bibliografia z podrozdziałami czytana w całości, szkic bez okładki nie gubi Wstępu), ujednolicone nazwy przycisków i komunikaty, lepsza obsługa klawiatury.",
-    "en": "Version 1.0: a review of the whole toolkit. Better recognition of thesis parts (e.g. a \"Literature review\" chapter is checked, references split into subsections are read in full, a draft without a cover page keeps its Introduction), consistent button names and messages, better keyboard support."
+    "pl": "Wersja 1.1: wszystkie moduły tak samo rozpoznają części pracy. Numery rzymskie, wykazy aktów prawnych i orzecznictwa, aneksy po angielsku są rozpoznawane wszędzie; rozdziały z nazwą części w tytule („Rozdział 2. Aneksja Krymu”) są sprawdzane; o nazwach dwuznacznych („Literatura”, „Źródła”) decyduje treść pod nagłówkiem; moduł Bibliografia wybiera właściwą listę.",
+    "en": "Version 1.1: all modules recognise thesis parts the same way. Roman numerals, lists of legal acts and case law, and English appendices are recognised everywhere; chapters whose title contains a part name are checked; ambiguous names (\"Literatura\", \"Źródła\") are decided by the content under the heading; the bibliography check picks the right list."
   }
 }

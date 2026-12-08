@@ -16,8 +16,6 @@ const FIG_REF_FIGURE = '(?:rycin[\\p{L}]*|ryc\\.|rysun[\\p{L}]*|rys\\.|wykres[\\
 const FIG_REF_APPENDIX = '(?:za..cznik[\\p{L}]*|za.\\.|aneks(?:u|ie|em|y|ach|ami|ow|.w)?|appendix|appendices)';
 const FIG_PLURAL = /^(tabele|tabelach|tabelami|rycinach|rycinami|rysunki|rysunkach|rysunkami|wykresy|wykresach|wykresami|fotografie|fotografiach|zdj.cia|zdj.ciach|schematy|schematach|za..czniki|za..cznikach|za..cznikami|tables|figures|appendices)$/i;
 const FIG_APPENDIX_ITEM = /^\s*(za..cznik|aneks|appendix)\s*(?:nr\.?\s*)?(\d{1,3})\b/i;
-const FIG_APPENDIX_SECTION = /^(aneks|za..czniki|appendix|appendices)\b/i;
-const FIG_LIST_HEADING = /^(spis|wykaz)\s+(tabel|rycin|rysunk|wykres|ilustracji|tabel\s+i\s+rycin|rycin\s+i\s+tabel)|^list\s+of\s+(tables|figures)/i;
 const FIG_KINDS = ['noCaption', 'captionBelow', 'noSource', 'sourceDate', 'sourceCitation', 'numbering', 'labels', 'badRef',
   'noRef', 'refAfter', 'noList', 'listPlace', 'listMissing', 'listExtra', 'listTitle', 'appendixNoRef', 'appendixBadRef'];
 const FIG_INFO_KINDS = { labels: true, noRef: true, refAfter: true };
@@ -207,15 +205,9 @@ function figuresContext_() {
   };
   const ctx = { objects: [], captions: [], refs: [], appendices: [], appendixRefs: [], lists: [], bibliographyIndex: -1, blocks: blocks };
 
-  let appendixLevel = 0;
-  blocks.forEach(function (block) {
-    const level = block.type === 'paragraph' && block.text.trim() ? headingLevel_(block.heading) : 0;
-    if (level) {
-      const title = normalizeTitle_(block.text);
-      if (appendixLevel && level <= appendixLevel) appendixLevel = 0;
-      if (!appendixLevel && (FIG_APPENDIX_SECTION.test(title) || FIG_APPENDIX_ITEM.test(block.text))) appendixLevel = level;
-    }
-    block.inAppendix = appendixLevel > 0;
+  const roles = documentSectionRoles_(blocks);
+  blocks.forEach(function (block, index) {
+    block.inAppendix = roles[index] === 'appendix';
   });
 
   const used = [];
@@ -268,16 +260,13 @@ function figuresContext_() {
 
   let list = null;
   let listLevel = 0;
-  const headings = [];
   blocks.forEach(function (block, position) {
     if (block.type !== 'paragraph') return;
     const text = block.text.trim();
     const level = text ? headingLevel_(block.heading) : 0;
     if (level) {
-      const title = normalizeTitle_(text);
       if (list && level <= listLevel) list = null;
-      headings.push({ pos: position, level: level, bib: BIB_HEADING.test(title) });
-      if (FIG_LIST_HEADING.test(title)) {
+      if (sectionNameRole_(text) === 'lists') {
         list = { block: block, position: position, entries: [] };
         listLevel = level;
         ctx.lists.push(list);
@@ -307,7 +296,7 @@ function figuresContext_() {
       ctx.appendixRefs.push(ref);
     });
   });
-  ctx.bibliographyIndex = bibliographyHeadingPick_(headings);
+  ctx.bibliographyIndex = sectionBibliographyHeading_(blocks, roles, true);
   return ctx;
 }
 

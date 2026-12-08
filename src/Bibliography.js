@@ -1,5 +1,4 @@
 const BIB_RULES_PROP = 'bibliographyRules';
-const BIB_HEADING = /^(bibliografia|pi.miennictwo|wykaz pi.miennictwa|(wykaz|spis) (\S+ )?literatury|literatura|references|bibliography)\b/i;
 const BIB_YEAR = /\b(1[5-9]\d\d|20\d\d)([a-z])?\b/;
 const BIB_NAME = "\\p{Lu}[\\p{L}'’-]+";
 const BIB_NOT_AUTHOR = /^(tabela|tab|rycina|ryc|rysunek|rys|wykres|schemat|fotografia|zdj.cie|za..cznik|aneks|rozdzia.|dz|table|figure|fig|appendix|chapter|annex|w|we|od|do|na|po|za|lata|latach|rok|roku|wiek|ustawa|ustawy|ustawie|rozporz.dzenie|rozporz.dzeniu|polsce|europie|unii)$/i;
@@ -699,20 +698,7 @@ function sortBibliography(options) {
 function bibliographyContext_(type, options) {
   const body = DocumentApp.getActiveDocument().getBody();
   const paragraphs = documentParagraphs_(body);
-  const candidates = [];
-  paragraphs.forEach(function (p, i) {
-    if (!p.inTable && p.text.trim().length <= 60 && BIB_HEADING.test(normalizeTitle_(p.text))) candidates.push(i);
-  });
-  const headed = candidates.filter(function (i) { return headingLevel_(paragraphs[i].heading); });
-  let start = candidates.length ? candidates[candidates.length - 1] : -1;
-  if (headed.length) {
-    const headings = [];
-    paragraphs.forEach(function (p, i) {
-      const level = p.text.trim() && !p.inTable ? headingLevel_(p.heading) : 0;
-      if (level) headings.push({ pos: i, level: level, bib: headed.indexOf(i) >= 0 });
-    });
-    start = bibliographyHeadingPick_(headings);
-  }
+  const start = sectionBibliographyHeading_(paragraphs, documentSectionRoles_(paragraphs));
   const ctx = { section: start >= 0, entries: [], citations: [], paragraphs: [], discussion: null, sortable: false, stats: { citations: 0, entries: 0, english: 0 } };
   let end = paragraphs.length;
   if (start >= 0) {
@@ -780,16 +766,4 @@ function bibliographyContext_(type, options) {
   return ctx;
 }
 
-function bibliographyHeadingPick_(headings) {
-  let chosen = -1;
-  let open = 0;
-  headings.forEach(function (h) {
-    if (open && h.level <= open) open = 0;
-    if (h.bib && !open) {
-      chosen = h.pos;
-      open = h.level;
-    }
-  });
-  return chosen;
-}
 

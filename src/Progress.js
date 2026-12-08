@@ -206,16 +206,13 @@ function progressReadJson_(props, key) {
 function progressItems_() {
   const body = DocumentApp.getActiveDocument().getBody();
   const paragraphs = documentParagraphs_(body, { skipTables: true });
-  const headings = [];
   const items = paragraphs.map(function (p) {
     const level = headingLevel_(p.heading);
-    const item = { level: level && p.text.trim() ? level : 0, text: p.text, role: null };
-    if (item.level) headings.push(item);
-    return item;
+    return { level: level && p.text.trim() ? level : 0, text: p.text, role: null };
   });
-  const roles = styleRoles_(headings);
-  headings.forEach(function (heading, i) { heading.role = roles[i]; });
-  return { items: items, headings: headings };
+  const roles = styleRoles_(items);
+  items.forEach(function (item, index) { if (item.level) item.role = roles[index]; });
+  return { items: items, headings: items.filter(function (item) { return item.level; }) };
 }
 
 function progressPages_() {

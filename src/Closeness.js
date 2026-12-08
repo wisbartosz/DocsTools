@@ -14,8 +14,7 @@ const CLOSENESS_CONTEXT_WORDS = 12;
 const CLOSENESS_SNIPPET_CHARS = 80;
 const CLOSENESS_CITATION = /\((?:(?:por|zob|za|cyt|np|see|cf)\.?\s+)?\p{Lu}[^()\n]{0,100}?\b\d{4}[a-z]?\b[^()\n]{0,40}\)/gu;
 const CLOSENESS_HYPHEN = /[-\u00AD]\s*[\n\r\u000B]\s*(?=\p{Ll})/gu;
-const CLOSENESS_SKIP_HEADING = /o.wiadczeni|declaration/i;
-const CLOSENESS_REFERENCES_HEADING = /^[\d.\s]*(bibliografia|pi.miennictwo|literatura|wykaz literatury|references|bibliography)$/i;
+const CLOSENESS_SKIP_ROLES = { bibliography: true, appendix: true, lists: true, declaration: true };
 const CLOSENESS_STOPWORDS = closenessSet_('ktory ktora ktore ktorych ktorym ktorego ktorej ktorzy ktorymi przez takze jako jego ich jest byc moze mozna moga rowniez tego tych tym tej temu tymi bardzo przy ' +
   'ponadto natomiast jednak czyli aby juz tylko gdzie kiedy sobie swoj swoje swoich swoja swojej jaki jaka jakie jakich tak lecz albo badz wiec ' +
   'miedzy podczas poprzez wedlug wraz wobec oraz zostal zostala zostaly zostalo bedzie beda byla byly bylo jesli jezeli ktos cos tutaj wtedy ' +
@@ -342,19 +341,11 @@ function checkCloseness() {
 
 function closenessParagraphs_() {
   const body = DocumentApp.getActiveDocument().getBody();
-  const out = [];
-  let skipLevel = 0;
-  documentParagraphs_(body).forEach(function (p) {
-    const level = headingLevel_(p.heading);
-    if (level && p.text.trim()) {
-      if (skipLevel && level <= skipLevel) skipLevel = 0;
-      const back = level === 1 ? formatBackMatter_(p.text) : CLOSENESS_REFERENCES_HEADING.test(p.text.trim());
-      if (!skipLevel && (back || CLOSENESS_SKIP_HEADING.test(p.text))) skipLevel = level;
-      return;
-    }
-    if (!skipLevel && p.text.trim()) out.push(p);
+  const paragraphs = documentParagraphs_(body);
+  const roles = documentSectionRoles_(paragraphs);
+  return paragraphs.filter(function (p, index) {
+    return p.text.trim() && !headingLevel_(p.heading) && !CLOSENESS_SKIP_ROLES[roles[index]];
   });
-  return out;
 }
 
 function closenessItem_(p, hit) {

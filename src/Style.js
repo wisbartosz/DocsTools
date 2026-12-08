@@ -30,13 +30,6 @@ const STYLE_PAST_MARKERS = new RegExp(STYLE_EDGE + '(?:przedstawiono|om[o\u00f3]
 const STYLE_FUTURE_MARKERS = new RegExp(STYLE_EDGE + '(?:zostanie|zostan[\u0105a]|b[\u0119e]dzie|b[\u0119e]d[\u0105a]|przedstawi[\u0119e]|om[o\u00f3]wi[\u0119e]|opisz[\u0119e]|przeanalizuj[\u0119e]|zbadam)' + STYLE_END, 'giu');
 const STYLE_ABSTRACT = new RegExp(STYLE_EDGE + '(?:b[\u0119e]dzie\\s+mowa|zostan(?:ie|[\u0105a])\\s+om[o\u00f3]wion\\p{L}*|b[\u0119e]d[\u0105a]\\s+om[o\u00f3]wion\\p{L}*|w\\s+(?:niniejszym\\s+|tym\\s+)?tek[\u015bs]cie\\s+(?:opisano|om[o\u00f3]wiono|przedstawiono|zawarto)|w\\s+niniejszym\\s+tek[\u015bs]cie|postaram\\s+si[\u0119e]|praca\\s+(?:ta\\s+)?jest\\s+o)' + STYLE_END, 'giu');
 
-const STYLE_ROLES = [
-  ['skip', /^(?:bibliografia|pi\u015bmiennictwo|wykaz pi\u015bmiennictwa|literatura|references|bibliography|aneks|aneksy|za\u0142\u0105czniki|appendix|appendices|spis tre\u015bci|spis tabel|spis rycin|spis rysunk\u00f3w|spis ilustracji|spis tabel i rycin|spis rycin i tabel|wykaz skr\u00f3t\u00f3w|wykaz skr\u00f3t\u00f3w i oznacze\u0144|wykaz oznacze\u0144|contents|table of contents|list of tables|list of figures|abbreviations|o\u015bwiadczenie|o\u015bwiadczenia|podzi\u0119kowania|acknowledgements?|s\u0142owa kluczowe|keywords|abstract|summary)$|^za\u0142\u0105cznik\s+(?:nr\s*)?\d|^(?:wykaz|spis)(?: \S+)? (?:skr\u00f3t|oznacze\u0144|symboli|akronim)/],
-  ['abstract', /^(?:streszczenie|abstrakt)$/],
-  ['intro', /^(?:wst[\u0119e]p|wprowadzenie|introduction)/],
-  ['conclusion', /^(?:zako[\u0144n]czenie|podsumowanie|wnioski|conclusions?|summary and conclusions)/],
-];
-
 function styleTitle_(text) {
   return String(text || '').toLowerCase().replace(/\s+/g, ' ')
     .replace(/^\s*(?:rozdzia\S*|chapter|cz\S{3})\s+(?:\d+|[ivxlc]+)(?=[\s.:–-]|$)\s*[.:–-]?\s*/, '')
@@ -49,23 +42,12 @@ function styleChapter_(text) {
   return /^\s*(?:(?:rozdzia\S*|chapter|cz\S{3})\s+(?:\d+|[ivxlc]+)|\d+\.?\s)/i.test(String(text || ''));
 }
 
-function styleRole_(text) {
-  const title = styleTitle_(text);
-  for (let i = 0; i < STYLE_ROLES.length; i++) {
-    if (STYLE_ROLES[i][1].test(title)) return STYLE_ROLES[i][0];
-  }
-  return null;
-}
+const STYLE_SKIP_ROLES = { 'abstract-en': true, front: true, toc: true, abbreviations: true, lists: true, declaration: true, bibliography: true, appendix: true };
 
-function styleRoles_(headings) {
-  let stack = [];
-  return headings.map(function (heading) {
-    const parents = stack.filter(function (h) { return h.level < heading.level; });
-    const own = styleRole_(heading.text);
-    const parent = parents.length ? parents[parents.length - 1].role : null;
-    const role = own || (parent === 'skip' ? 'skip' : styleChapter_(heading.text) ? null : parent);
-    stack = parents.concat({ level: heading.level, role: role });
-    return role;
+function styleRoles_(items) {
+  return sectionRoles_(items).map(function (role) {
+    if (STYLE_SKIP_ROLES[role]) return 'skip';
+    return role === 'abstract' || role === 'intro' || role === 'conclusion' ? role : null;
   });
 }
 
@@ -235,23 +217,15 @@ function styleSnippet_(text, start, end) {
 function styleContext_() {
   const body = DocumentApp.getActiveDocument().getBody();
   const paragraphs = documentParagraphs_(body, { skipTables: true });
-  const headings = [];
   paragraphs.forEach(function (p) {
     const level = headingLevel_(p.heading);
     p.level = level && p.text.trim() ? level : 0;
-    if (p.level) headings.push({ level: p.level, text: p.text, paragraph: p });
   });
-  const roles = styleRoles_(headings);
-  headings.forEach(function (h, i) { h.paragraph.headingRole = roles[i]; });
-  let role = null;
+  const roles = styleRoles_(paragraphs);
   const out = [];
-  paragraphs.forEach(function (p) {
-    if (p.level) {
-      role = p.headingRole;
-      return;
-    }
-    if (!p.text.trim()) return;
-    out.push({ paragraph: p, role: role });
+  paragraphs.forEach(function (p, index) {
+    if (p.level || !p.text.trim()) return;
+    out.push({ paragraph: p, role: roles[index] });
   });
   return out;
 }

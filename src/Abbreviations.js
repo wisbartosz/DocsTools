@@ -107,14 +107,12 @@ function abbreviationListed_(abbr, listed) {
 function abbreviationContext_() {
   const body = DocumentApp.getActiveDocument().getBody();
   const paragraphs = documentParagraphs_(body);
-  const headings = [];
   paragraphs.forEach(function (p) {
     const level = headingLevel_(p.heading);
     p.level = level && p.text.trim() && !p.inTable ? level : 0;
-    if (p.level) headings.push({ level: p.level, text: p.text, paragraph: p });
   });
-  const roles = styleRoles_(headings);
-  headings.forEach(function (h, i) { h.paragraph.headingRole = roles[i]; });
+  const roles = styleRoles_(paragraphs);
+  paragraphs.forEach(function (p, index) { if (p.level) p.headingRole = roles[index]; });
   let role = null;
   let section = null;
   const ctx = { section: null, entries: [], paragraphs: [] };
