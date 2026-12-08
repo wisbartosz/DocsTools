@@ -112,16 +112,20 @@
     if (!result) return;
     hideMessage();
     if (fragment === attached) removeFragment();
+    appendTurn(target, typed, question, fragmentText, attached, thread => addGeminiTurn(thread, question, result, attached ? attached.text : ''));
+  }
+
+  function appendTurn(target, typed, label, fragmentText, attached, build) {
     let thread = target;
     if (!thread) {
       thread = { fragment: fragmentText, turns: [] };
-      thread.element = renderThread(thread, question);
+      thread.element = renderThread(thread, label);
       threads.push(thread);
       $('answers').append(thread.element);
     } else if (attached) {
       thread.fragment = attached.text;
     }
-    const turn = addGeminiTurn(thread, question, result, attached ? attached.text : '');
+    const turn = build(thread);
     if ($('question').value === typed) $('question').value = '';
     if (activeThread === target) {
       selectThread(thread, false);
@@ -178,22 +182,7 @@
       button.classList.remove('loading');
     }
     hideMessage();
-    let thread = target;
-    if (!thread) {
-      thread = { fragment: '', turns: [] };
-      thread.element = renderThread(thread, query);
-      threads.push(thread);
-      $('answers').append(thread.element);
-    }
-    const turn = addSearchTurn(thread, query, result, selected);
-    if ($('question').value === typed) $('question').value = '';
-    if (activeThread === target) {
-      selectThread(thread, false);
-      turn.scrollIntoView({ block: 'start' });
-    } else {
-      markThreadUnread(thread);
-    }
-    notifyAssistant();
+    appendTurn(target, typed, query, '', null, thread => addSearchTurn(thread, query, result, selected));
   }
 
   function addSearchTurn(thread, query, result, selected) {
@@ -523,24 +512,7 @@
     if (!result) return;
     hideMessage();
     if (fragment === attached) removeFragment();
-    let thread = target;
-    if (!thread) {
-      thread = { fragment: fragmentText, turns: [] };
-      thread.element = renderThread(thread, question);
-      threads.push(thread);
-      $('answers').append(thread.element);
-    } else if (attached) {
-      thread.fragment = attached.text;
-    }
-    const turn = addTurn(thread, question, result, attached ? attached.text : '', selected);
-    if ($('question').value === typed) $('question').value = '';
-    if (activeThread === target) {
-      selectThread(thread, false);
-      turn.scrollIntoView({ block: 'start' });
-    } else {
-      markThreadUnread(thread);
-    }
-    notifyAssistant();
+    appendTurn(target, typed, question, fragmentText, attached, thread => addTurn(thread, question, result, attached ? attached.text : '', selected));
   }
 
   function renderThread(thread, firstQuestion) {
