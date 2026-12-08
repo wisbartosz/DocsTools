@@ -1,9 +1,7 @@
   let connection = null;
 
-  async function sendFeedback() {
-    const button = $('btn-send-feedback');
-    button.classList.add('loading');
-    try {
+  function sendFeedback() {
+    return withLoading($('btn-send-feedback'), async () => {
       await call('sendFeedback', $('feedback-message').value, $('feedback-email').value, {
         lastError: lastError,
         view: UI_MODE,
@@ -11,9 +9,7 @@
       });
       $('feedback-message').value = '';
       showMessage(t('feedback.sent'), 'ok');
-    } finally {
-      button.classList.remove('loading');
-    }
+    });
   }
 
   function renderSettings() {

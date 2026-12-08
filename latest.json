@@ -1,8 +1,8 @@
 {
-  "version": "1.1.8",
-  "tag": "v1.1.8",
+  "version": "1.1.9",
+  "tag": "v1.1.9",
   "notes": {
-    "pl": "Poprawka 1.1.8: przykłady pytań na ekranie startowym Asystenta nie wpisują się do ukrytego pola; porządek w kodzie panelu.",
-    "en": "Fix 1.1.8: example questions on the Assistant start screen no longer fill the hidden question box; panel code cleanup."
+    "pl": "Poprawka 1.1.9: porządek w kodzie panelu, bez zmian w działaniu.",
+    "en": "Fix 1.1.9: tidier panel code, no change in behaviour."
   }
 }

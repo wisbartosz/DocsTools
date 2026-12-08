@@ -125,6 +125,15 @@
     }
   }
 
+  async function withLoading(button, action) {
+    button.classList.add('loading');
+    try {
+      return await action();
+    } finally {
+      button.classList.remove('loading');
+    }
+  }
+
   function scrollToTop(scroller) {
     if (UI_MODE !== 'window') window.scrollTo(0, 0);
     else if (scroller) scroller.scrollTop = 0;

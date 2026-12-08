@@ -14,7 +14,7 @@ AI Studio – nie trzeba płacić za Gemini ani mieć Google Workspace.
 **Przybornik nie pisze pracy za Ciebie i niczego w niej nie zmienia sam z siebie.** Pokazuje miejsca
 do poprawy; poprawkę wprowadza dopiero wtedy, gdy klikniesz „Popraw”.
 
-Aktualna wersja: **1.1.8** · [historia zmian](https://github.com/wisbartosz/DocsTools/releases)
+Aktualna wersja: **1.1.9** · [historia zmian](https://github.com/wisbartosz/DocsTools/releases)
 
 <p align="center"><img src="docs/zrzuty/sprawdz.png" width="760" alt="Dokument z pracą i panel Przybornika po „Sprawdź całą pracę”"></p>
 

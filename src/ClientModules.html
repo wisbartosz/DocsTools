@@ -409,15 +409,12 @@
     renderTypography();
   }
 
-  async function fixKindWith(button, request, accept) {
-    button.classList.add('loading');
-    try {
+  function fixKindWith(button, request, accept) {
+    return withLoading(button, async () => {
       const response = await request();
       accept(response.result);
       showMessage(t('typo.fixed', { count: formatNumber(response.fixed) }) + ' ' + t('typo.versionHint'), 'ok');
-    } finally {
-      button.classList.remove('loading');
-    }
+    });
   }
 
   async function fixTypographyKind(kind, button) {
@@ -544,25 +541,20 @@
     const refresh = () => { apply.disabled = !boxes.some(box => box.checked); };
     boxes.forEach(box => box.addEventListener('change', refresh));
     refresh();
-    apply.addEventListener('click', () => run(async () => {
+    apply.addEventListener('click', () => run(() => withLoading(apply, async () => {
       const chosen = boxes.filter(box => box.checked).map(box => box.dataset.value);
-      apply.classList.add('loading');
-      try {
-        const response = await call('applyFormatAll', {
-          styles: chosen.includes('#styles'),
-          kinds: chosen.filter(value => value !== '#styles'),
-        });
-        closeFormatAll();
-        format = response.result;
-        renderFormatting();
-        const done = [];
-        if (response.fixed) done.push(t('typo.fixed', { count: formatNumber(response.fixed) }));
-        if (response.styles) done.push(t('format.all.stylesDone'));
-        showMessage((done.length ? done.join(' ') : t('format.all.nothing')) + ' ' + t('typo.versionHint'), 'ok');
-      } finally {
-        apply.classList.remove('loading');
-      }
-    }));
+      const response = await call('applyFormatAll', {
+        styles: chosen.includes('#styles'),
+        kinds: chosen.filter(value => value !== '#styles'),
+      });
+      closeFormatAll();
+      format = response.result;
+      renderFormatting();
+      const done = [];
+      if (response.fixed) done.push(t('typo.fixed', { count: formatNumber(response.fixed) }));
+      if (response.styles) done.push(t('format.all.stylesDone'));
+      showMessage((done.length ? done.join(' ') : t('format.all.nothing')) + ' ' + t('typo.versionHint'), 'ok');
+    })));
     const cancel = el('button', 'link', t('format.all.cancel'));
     cancel.addEventListener('click', () => {
       closeFormatAll();
@@ -658,16 +650,11 @@
       const actions = [];
       if (group.kind === 'order' && bibliography.sortable) {
         const sort = el('button', 'btn-tonal', t('bib.sort'));
-        sort.addEventListener('click', () => run(async () => {
-          sort.classList.add('loading');
-          try {
-            bibliography = await call('sortBibliography', { type: $('check-type').value });
-            renderBibliography();
-            showMessage(t('bib.sorted') + ' ' + t('typo.versionHint'), 'ok');
-          } finally {
-            sort.classList.remove('loading');
-          }
-        }));
+        sort.addEventListener('click', () => run(() => withLoading(sort, async () => {
+          bibliography = await call('sortBibliography', { type: $('check-type').value });
+          renderBibliography();
+          showMessage(t('bib.sorted') + ' ' + t('typo.versionHint'), 'ok');
+        })));
         actions.push(sort);
       }
       if (group.fixAll && group.fixable) actions.push(fixAllButton(group.fixable, button => fixBibliographyKind(group.kind, button)));
@@ -726,45 +713,30 @@
         const fixable = group.items.filter(item => item.fixable).length;
         if (!fixable) return [];
         const all = el('button', 'btn-tonal', t('fig.moveAllAbove', { count: fixable }));
-        all.addEventListener('click', () => run(async () => {
-          all.classList.add('loading');
-          try {
-            const response = await call('moveAllFigureCaptions', { type: $('check-type').value });
-            figures = response.result;
-            hideListPreview();
-            hideRenumberPreview();
-            renderFigures();
-            showMessage(t('fig.moved', { count: response.moved }) + ' ' + t('typo.versionHint'), 'ok');
-          } finally {
-            all.classList.remove('loading');
-          }
-        }));
+        all.addEventListener('click', () => run(() => withLoading(all, async () => {
+          const response = await call('moveAllFigureCaptions', { type: $('check-type').value });
+          figures = response.result;
+          hideListPreview();
+          hideRenumberPreview();
+          renderFigures();
+          showMessage(t('fig.moved', { count: response.moved }) + ' ' + t('typo.versionHint'), 'ok');
+        })));
         return [all];
       }
       if (['noList', 'listMissing', 'listExtra', 'listTitle'].includes(group.kind)) {
         const list = el('button', 'btn-tonal', t(group.kind === 'noList' ? 'fig.list.create' : 'fig.list.refresh'));
-        list.addEventListener('click', () => run(async () => {
-          list.classList.add('loading');
-          try {
-            hideRenumberPreview();
-            renderListPreview(await call('previewFigureList'));
-          } finally {
-            list.classList.remove('loading');
-          }
-        }));
+        list.addEventListener('click', () => run(() => withLoading(list, async () => {
+          hideRenumberPreview();
+          renderListPreview(await call('previewFigureList'));
+        })));
         return [list];
       }
       if (group.kind !== 'numbering') return [];
       const button = el('button', 'btn-tonal', t('fig.renumber'));
-      button.addEventListener('click', () => run(async () => {
-        button.classList.add('loading');
-        try {
-          hideListPreview();
-          renderRenumberPreview(await call('previewFigureRenumber'));
-        } finally {
-          button.classList.remove('loading');
-        }
-      }));
+      button.addEventListener('click', () => run(() => withLoading(button, async () => {
+        hideListPreview();
+        renderRenumberPreview(await call('previewFigureRenumber'));
+      })));
       return [button];
     },
   };
@@ -808,18 +780,13 @@
     const actions = el('div', 'renumber-actions');
     const apply = el('button', 'primary', t(preview.place === 'replace' ? 'fig.list.replace' : 'fig.list.insert'));
     apply.disabled = !preview.entries.length;
-    apply.addEventListener('click', () => run(async () => {
-      apply.classList.add('loading');
-      try {
-        const response = await call('insertFigureList', { type: $('check-type').value }, { pages: pages.box.checked, links: links.box.checked });
-        hideListPreview();
-        figures = response.result;
-        renderFigures();
-        showMessage(t('fig.list.done', { count: response.count }) + (response.pages ? ' ' + t('fig.list.pagesHint') + '.' : '') + ' ' + t('typo.versionHint'), 'ok');
-      } finally {
-        apply.classList.remove('loading');
-      }
-    }));
+    apply.addEventListener('click', () => run(() => withLoading(apply, async () => {
+      const response = await call('insertFigureList', { type: $('check-type').value }, { pages: pages.box.checked, links: links.box.checked });
+      hideListPreview();
+      figures = response.result;
+      renderFigures();
+      showMessage(t('fig.list.done', { count: response.count }) + (response.pages ? ' ' + t('fig.list.pagesHint') + '.' : '') + ' ' + t('typo.versionHint'), 'ok');
+    })));
     const cancel = el('button', 'link', t('fig.renumber.cancel'));
     cancel.addEventListener('click', hideListPreview);
     actions.append(apply, cancel);
@@ -873,22 +840,17 @@
     const actions = el('div', 'renumber-actions');
     const apply = el('button', 'primary', t('fig.renumber.apply'));
     apply.disabled = !pending;
-    apply.addEventListener('click', () => run(async () => {
-      apply.classList.add('loading');
-      try {
-        const response = await call('renumberFigures', { type: $('check-type').value }, preview.fingerprint);
-        if (response.stale) {
-          if (renderRenumberPreview(response.preview)) showMessage(t('fig.renumber.stale'), 'warn');
-          return;
-        }
-        hideRenumberPreview();
-        figures = response.result;
-        renderFigures();
-        showMessage(t('fig.renumber.done', { captions: response.captions, refs: response.refs, entries: response.entries }) + ' ' + t('typo.versionHint'), 'ok');
-      } finally {
-        apply.classList.remove('loading');
+    apply.addEventListener('click', () => run(() => withLoading(apply, async () => {
+      const response = await call('renumberFigures', { type: $('check-type').value }, preview.fingerprint);
+      if (response.stale) {
+        if (renderRenumberPreview(response.preview)) showMessage(t('fig.renumber.stale'), 'warn');
+        return;
       }
-    }));
+      hideRenumberPreview();
+      figures = response.result;
+      renderFigures();
+      showMessage(t('fig.renumber.done', { captions: response.captions, refs: response.refs, entries: response.entries }) + ' ' + t('typo.versionHint'), 'ok');
+    })));
     const cancel = el('button', 'link', t('fig.renumber.cancel'));
     cancel.addEventListener('click', hideRenumberPreview);
     actions.append(apply, cancel);

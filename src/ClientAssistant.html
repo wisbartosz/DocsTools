@@ -173,14 +173,7 @@
       return;
     }
     const selected = assistant.sources.filter(s => s.selected);
-    const button = $('btn-ask');
-    button.classList.add('loading');
-    let result;
-    try {
-      result = await call('searchSources', query, selected.map(s => s.id), Object.fromEntries(selected.map(s => [s.id, s.name])));
-    } finally {
-      button.classList.remove('loading');
-    }
+    const result = await withLoading($('btn-ask'), () => call('searchSources', query, selected.map(s => s.id), Object.fromEntries(selected.map(s => [s.id, s.name]))));
     hideMessage();
     appendTurn(target, typed, query, '', null, thread => addSearchTurn(thread, query, result, selected));
   }
