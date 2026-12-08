@@ -113,6 +113,30 @@
       .map(key => loaders[key]().then(() => loadedRules.add(key))));
   }
 
+  function openRules(pane) {
+    showCheckView('rules');
+    showRulesPane(pane || document.querySelector('#check-rules .segment.active').dataset.pane);
+    if (busy || !$('rules-dirty').classList.contains('hidden')) {
+      loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
+      return;
+    }
+    if (rulesReload) return;
+    loadedRules.clear();
+    const fields = [...document.querySelectorAll('#check-rules input, #check-rules select, #check-rules textarea, #check-rules button')]
+      .filter(field => !field.disabled);
+    fields.forEach(field => { field.disabled = true; });
+    rulesReload = loadCheckRules()
+      .catch(e => showMessage(errorText(e), 'error'))
+      .finally(() => {
+        fields.forEach(field => { field.disabled = false; });
+        rulesReload = null;
+        renderParts();
+        renderSettings();
+      });
+  }
+
+  let rulesReload = null;
+
   async function resetFormatRules() {
     fillFormatRules(await call('getDefaultFormatRules'));
     hideRulesImport();
@@ -205,6 +229,19 @@
 
   function setRulesDirty(dirty) {
     $('rules-dirty').classList.toggle('hidden', !dirty);
+    ['btn-open-rules', 'rail-rules'].forEach(id => {
+      const button = $(id);
+      if (!button) return;
+      button.classList.toggle('has-unsaved', dirty);
+      button.title = dirty ? t('check.rules') + ' – ' + t('rules.dirty') : t('check.rules');
+    });
+    updateRulesActions();
+  }
+
+  function updateRulesActions() {
+    const active = document.querySelector('#check-rules .segment.active');
+    const general = UI_MODE !== 'window' && active && active.dataset.pane === 'general';
+    document.querySelector('#check-rules .rules-actions').classList.toggle('hidden', !!general && $('rules-dirty').classList.contains('hidden'));
   }
 
   const rulesDefault = { format: null, structure: null, bib: null, style: null, editorial: null };
@@ -234,6 +271,7 @@
       segment.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     document.querySelectorAll('#check-rules .rules-pane').forEach(pane => pane.classList.toggle('active', pane.dataset.pane === name));
+    updateRulesActions();
   }
 
   function renderRulesImport(result) {

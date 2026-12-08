@@ -67,15 +67,24 @@
         return;
       }
       let failed = 0;
+      let lastError = null;
       for (let i = 0; i < queue.length; i++) {
         setProgress(progress, t('sources.progress', { current: i + 1, total: queue.length, name: queue[i].name }));
-        const updated = await call('processSource', queue[i].id);
-        if (updated.status === 'error') failed++;
-        sources = sources.map(s => s.id === updated.id ? updated : s);
+        try {
+          const updated = await call('processSource', queue[i].id);
+          if (updated.status === 'error') failed++;
+          sources = sources.map(s => s.id === updated.id ? updated : s);
+        } catch (e) {
+          console.warn(e);
+          lastError = e;
+          failed++;
+          if (errorText(e) === t('err.permissionDenied')) break;
+        }
         renderSources();
       }
+      if (lastError) await loadSources().catch(e => console.warn(e));
       showMessage(
-        (failed ? t('sources.doneWithErrors', { count: failed }) : t('sources.done')) + removedNote,
+        (failed ? t('sources.doneWithErrors', { count: failed }) + (lastError ? ' ' + errorText(lastError) : '') : t('sources.done')) + removedNote,
         failed ? 'error' : 'ok'
       );
     } finally {

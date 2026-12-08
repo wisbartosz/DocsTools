@@ -71,7 +71,7 @@
   function scheduleToastHide(delay) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      if ($('toast').matches(':hover')) scheduleToastHide(1500);
+      if ($('toast').matches(':hover, :focus-within')) scheduleToastHide(1500);
       else hideToast();
     }, delay);
   }
@@ -87,13 +87,14 @@
   }
 
   function errorText(e) {
-    return (e && e.message ? e.message : String(e)).replace(/^(Exception|Error|UserError):\s*/, '');
+    const text = (e && e.message ? e.message : String(e)).replace(/^(Exception|Error|UserError):\s*/, '');
+    return /storage[\s\S]*PERMISSION_DENIED/i.test(text) ? t('err.permissionDenied') : text;
   }
 
   async function run(action) {
     if (busy) return;
     busy = true;
-    const buttons = [...document.querySelectorAll('button:not(.tab):not(.rail-item), #check-type, #model-select')].filter(b => !b.classList.contains('loading') && !b.disabled);
+    const buttons = [...document.querySelectorAll('button:not(.tab):not(.rail-item), #check-type, #srule-type, #model-select')].filter(b => !b.classList.contains('loading') && !b.disabled);
     buttons.forEach(b => b.disabled = true);
     hideMessage();
     try {

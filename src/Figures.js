@@ -268,6 +268,7 @@ function figuresContext_() {
 
   let list = null;
   let listLevel = 0;
+  const headings = [];
   blocks.forEach(function (block, position) {
     if (block.type !== 'paragraph') return;
     const text = block.text.trim();
@@ -275,7 +276,7 @@ function figuresContext_() {
     if (level) {
       const title = normalizeTitle_(text);
       if (list && level <= listLevel) list = null;
-      if (BIB_HEADING.test(title)) ctx.bibliographyIndex = position;
+      headings.push({ pos: position, level: level, bib: BIB_HEADING.test(title) });
       if (FIG_LIST_HEADING.test(title)) {
         list = { block: block, position: position, entries: [] };
         listLevel = level;
@@ -306,6 +307,7 @@ function figuresContext_() {
       ctx.appendixRefs.push(ref);
     });
   });
+  ctx.bibliographyIndex = bibliographyHeadingPick_(headings);
   return ctx;
 }
 

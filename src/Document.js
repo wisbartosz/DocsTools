@@ -17,12 +17,20 @@ function titlePageEnd_(body) {
   const count = Math.min(body.getNumChildren(), TITLE_PAGE_MAX_ELEMENTS);
   for (let i = 0; i < count; i++) {
     const child = castElement_(body.getChild(i));
-    if (child && (child.type === 'PARAGRAPH' || child.type === 'LIST_ITEM') &&
-        child.element.findElement(DocumentApp.ElementType.PAGE_BREAK)) {
-      return i;
-    }
+    if (!child || (child.type !== 'PARAGRAPH' && child.type !== 'LIST_ITEM')) continue;
+    const text = child.element.getText();
+    if (text.trim() && headingLevel_(String(child.element.getHeading())) && titlePageBodyHeading_(text)) return i - 1;
+    if (child.element.findElement(DocumentApp.ElementType.PAGE_BREAK)) return i;
   }
   return -1;
+}
+
+function titlePageBodyHeading_(text) {
+  if (/^\s*((rozdzia\S*|chapter)\s+(\d+|[ivxlc]+)\b|\d+(\.\d+)*\.\s)/i.test(String(text || ''))) return true;
+  const lists = parseSections_(t_('structure.default.review')).concat(parseSections_(t_('structure.default.research')), parseSections_(currentStructureRules_().sections));
+  const names = [].concat.apply(['wprowadzenie'], lists);
+  const title = normalizeTitle_(text);
+  return names.some(function (name) { return title === name || title.indexOf(name + ' i ') === 0 || title.indexOf(name + ' and ') === 0; });
 }
 
 function outsideTitlePage_(entries, end) {

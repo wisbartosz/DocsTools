@@ -15,6 +15,12 @@ AI Studio – you don't have to pay for Gemini or have Google Workspace.
 **The toolkit doesn't write your thesis for you and never changes it on its own.** It shows you
 what to fix; a fix is applied only when you click "Fix".
 
+Current version: **1.0.0** · [changelog](https://github.com/wisbartosz/DocsTools/releases)
+
+<p align="center"><img src="docs/zrzuty/sprawdz.png" width="760" alt="A thesis document and the toolkit panel after “Check the whole thesis” (Polish interface)"></p>
+
+<p align="center"><i>Screenshots show the Polish interface; the panel is also available in English.</i></p>
+
 ## Getting started
 
 ### A new document with the toolkit
@@ -50,8 +56,11 @@ On work and university accounts the administrator may block scripts like this.
 Until these steps are done, the Assistant tab shows them one by one with a button for the next one.
 
 The processed texts go into a `PDZ – dane` subfolder inside your sources folder (the subfolder
-itself is not a source). A changed source file is processed again, and the text of a removed one
-goes to the trash.
+itself is not a source). When the sources folder is read-only (for example shared by your
+supervisor), `PDZ – dane` is created in the top folder of your Drive. A changed source file is
+processed again, and the text of a removed one goes to the trash.
+
+<p align="center"><img src="docs/zrzuty/asystent.png" width="280" alt="The assistant before first use: sources folder, processing, Gemini key (Polish interface)"></p>
 
 ### Updates
 
@@ -87,6 +96,8 @@ document after updating.
   The text is tidied up (Word comments, dot leaders, repeated footers), and page numbers from the
   footers stay as markers for quotes.
 
+<p align="center"><img src="docs/zrzuty/asystent-odpowiedz.png" width="280" alt="The assistant: an answer about your sources with verbatim quotes, file name and page (Polish interface)"></p>
+
 ### Checking your thesis (the "Check" tab)
 
 "Check the whole thesis" runs all modules and shows an overview: how much is to fix and how much to
@@ -94,23 +105,28 @@ review. Click a remark to see the place in the document.
 
 | Module | What it checks | Fix |
 |---|---|---|
-| Structure | table of contents, heading levels and chapter numbering, required parts and their order, keywords, length of the abstract and the aim, number of pages | chapter numbering, a title typed as plain text → heading |
+| Thesis structure | table of contents, heading levels and chapter numbering, required parts and their order, keywords, length of the abstract and the aim, number of pages | chapter numbering, a title typed as plain text → heading |
 | Aims and conclusions | aims, research questions and hypotheses from the Introduction against the conclusions in the Conclusion, conclusions outside the aims, the title against the main aim; Gemini compares them when you ask (it gets the Introduction, the Conclusion and one title line – "Check the whole thesis" does not send them), and Przybornik checks that every quote is in the thesis | pointers only, no suggested wording |
-| References and citations | Harvard citations with no entry and entries nothing cites, alphabetical order, how entries and citations are written, old sources and Wikipedia, quotes without a citation | citation style, sorting the references |
-| Closeness to sources | passages copied from your sources without quotation marks (12 words in a row by default) and close paraphrases; compared without AI and only with your sources – this is not the university's anti-plagiarism system | pointers only, "Show in source" opens the preview |
+| References and citations | Harvard citations with no entry and entries nothing cites, alphabetical order, how entries and citations are written, older entries and Wikipedia, quotes without a citation | citation style, sorting the references |
+| Similarity to sources | passages copied from your sources without quotation marks (12 words in a row by default) and close paraphrases; compared without AI and only with your sources – this is not the university's anti-plagiarism system | pointers only, "Show in source" opens the preview |
 | Tables, figures and appendices | captions and their position, sources under tables, numbering, references in the text, the list of tables and figures | renumbering with a preview, caption above the table, a list with links |
 | Style | the personal form, numbers in digits or words, tenses in the Introduction and Conclusion, announcements in the abstract | pointers only |
 | Editorial remarks | colloquialisms, sentences at or above the limit in Requirements (40 words by default), the same word repeated close together | pointers only |
 | Abbreviations | acronyms missing from the list of abbreviations, unused list entries, list order, the full name at first use | pointers only |
-| Typography | one-letter words at the end of a line, „…” quotes, en dashes, ellipsis, extra spaces | one by one or "Fix all" |
+| Polish typography | one-letter words at the end of a line, „…” quotes, en dashes, ellipsis, extra spaces | one by one or "Fix all" |
 | Formatting | font, size, line spacing, alignment, indent, margins, A4, chapter titles, captions, chapters on a new page | formatting and letter case of titles; "Apply required formatting" fixes everything at once and sets the document styles, so new text gets the right font straight away |
 
-Remarks to review that are fine can be **ignored** (one by one or a whole group). A hidden remark
-comes back by itself when you change the paragraph text, and "Restore all hidden remarks" undoes
-everything. The university's **title page** is skipped – everything before the first page break
-(you can turn this off).
+<p align="center"><img src="docs/zrzuty/modul.png" width="280" alt="The References and citations module with groups of remarks (Polish interface)"></p>
 
-**Progress** – a card above "Check the whole thesis" shows the word count, how many pages are left
+Remarks to review that are fine can be **hidden** (one by one or a whole group). A hidden remark
+comes back by itself when you change the paragraph text, and "Restore all hidden remarks" undoes
+everything. The university's **title page** is skipped – everything before the first page break,
+unless the content already starts before it (for example an "Introduction" heading). You can turn
+this off in Requirements.
+
+### Progress
+
+A card above "Check the whole thesis" shows the word count, how many pages are left
 to the minimum from Requirements and the change since the last opening. Click it to see the words
 in each part of the thesis, a chart of the last 30 days and milestones (word thresholds, half and
 all of the minimum pages, all required parts, references and the whole thesis with nothing to
@@ -119,13 +135,17 @@ off in the settings. The history (date and word count, up to 120 days) is saved 
 whenever you open the panel, so everyone who opens the document with Przybornik can see it; you
 can clear it in the settings.
 
+<p align="center"><img src="docs/zrzuty/postep.png" width="280" alt="The Progress view: words, pages to the minimum, thesis parts (Polish interface)"></p>
+
 ### University requirements
 
 The default formatting and structure requirements come from the guidelines of the university the
 toolkit was made for. If yours is different, change them on the "University requirements" screen
-or click "Read from sources" – Gemini fills them in from the guidelines among your sources, and you
+or click "Load requirements from sources" – Gemini fills them in from the guidelines among your sources, and you
 check the result before saving. The requirements are saved in the document, so every thesis can
 have its own.
+
+<p align="center"><img src="docs/zrzuty/wymagania.png" width="280" alt="University requirements – the required thesis parts (Polish interface)"></p>
 
 ### Convenience
 
@@ -133,6 +153,8 @@ have its own.
   narrow sidebar.
 - **Polish and English interface**, picked from your Google account or in the settings.
 - **"Send feedback"** in the footer sends a message straight to the author, no GitHub account needed.
+
+<p align="center"><img src="docs/zrzuty/okno.png" width="760" alt="The “Enlarge” window: module list and remarks side by side (Polish interface)"></p>
 
 ## Good to know
 
@@ -155,7 +177,7 @@ run. The setting applies to you in this document – other people with access ha
 **Page numbers** in quotes are only known when the file had repeated footers with numbers.
 Otherwise (for example in Word files) the reference points to the file and section.
 
-**Your API key** is stored in your Google account settings, not in the document – other people
+**Your Gemini key** is stored in your Google account settings, not in the document – other people
 with access to the document can't see it.
 
 ### Permissions
@@ -164,18 +186,14 @@ with access to the document can't see it.
 |---|---|
 | `documents.currentonly` | working with the current document only |
 | `drive.readonly` | reading files from the sources folder |
-| `drive.file` | saving the add-on's own files (source texts); no access to your other files |
-| `script.external_request` | connecting to Gemini and fetching text from Drive |
+| `drive.file` | saving the toolkit's own files (source texts); no access to your other files |
+| `script.external_request` | connecting to Gemini, fetching text from Drive, checking GitHub for a new version (once a day) and sending "Send feedback" messages |
 | `script.container.ui` | the menu and the sidebar |
 
-## What's planned
+## Ideas and bug reports
 
-- an AI usage log, handy for the AI disclosure statement many universities ask for,
-- source cards with a summary and the key points,
-- adding reference entries by DOI or ISBN,
-- different names for the same concept and editorial notes (overlong sentences, repetition),
-- questions your supervisor might ask, and comparing your goals with your conclusions,
-- a progress counter.
+Have an idea or found a problem? Click "Send feedback" in the panel footer or open an issue on
+GitHub: https://github.com/wisbartosz/DocsTools/issues
 
 ## For developers
 

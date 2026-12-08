@@ -14,6 +14,10 @@ AI Studio – nie trzeba płacić za Gemini ani mieć Google Workspace.
 **Przybornik nie pisze pracy za Ciebie i niczego w niej nie zmienia sam z siebie.** Pokazuje miejsca
 do poprawy; poprawkę wprowadza dopiero wtedy, gdy klikniesz „Popraw”.
 
+Aktualna wersja: **1.0.0** · [historia zmian](https://github.com/wisbartosz/DocsTools/releases)
+
+<p align="center"><img src="docs/zrzuty/sprawdz.png" width="760" alt="Dokument z pracą i panel Przybornika po „Sprawdź całą pracę”"></p>
+
 ## Jak zacząć
 
 ### Nowy dokument z Przybornikiem
@@ -22,7 +26,7 @@ Otwórz ten link i kliknij „Utwórz kopię”:
 
 https://docs.google.com/document/d/18DZXa969W9EE75X6z7C3ZNG1ieOqRtMOaDvdnFVoKc4/copy
 
-Kopia ląduje na Twoim Dysku i ma już w sobie Przybornik. Na górze dokumentu jest krótka instrukcja.
+Kopia ląduje na Twoim Dysku i ma już w sobie Przybornik.
 Nic nie trzeba instalować na komputerze.
 
 ### Masz już dokument z pracą
@@ -48,8 +52,11 @@ Na kontach firmowych i uczelnianych administrator może blokować takie skrypty.
 Do czasu ukończenia tych kroków zakładka Asystent pokazuje je po kolei z przyciskiem do następnego.
 
 Przetworzone teksty trafiają do podfolderu `PDZ – dane` w folderze ze źródłami (sam podfolder nie
-jest źródłem). Zmieniony plik źródłowy zostanie przetworzony ponownie, a tekst usuniętego trafi
-do kosza.
+jest źródłem). Gdy folder ze źródłami jest tylko do odczytu (np. udostępniony przez promotora),
+`PDZ – dane` powstaje w głównym folderze Twojego Dysku. Zmieniony plik źródłowy zostanie
+przetworzony ponownie, a tekst usuniętego trafi do kosza.
+
+<p align="center"><img src="docs/zrzuty/asystent.png" width="280" alt="Asystent przed pierwszym użyciem: folder ze źródłami, przetwarzanie, klucz Gemini"></p>
 
 ### Aktualizacje
 
@@ -84,6 +91,8 @@ odśwież dokument.
   Tekst jest porządkowany (komentarze Worda, wykropkowania, powtarzające się stopki), a numery
   stron ze stopek zostają jako znaczniki do cytatów.
 
+<p align="center"><img src="docs/zrzuty/asystent-odpowiedz.png" width="280" alt="Asystent: odpowiedź na pytanie o źródła z dosłownymi cytatami, nazwą pliku i stroną"></p>
+
 ### Sprawdzanie pracy (zakładka „Sprawdź”)
 
 „Sprawdź całą pracę” uruchamia wszystkie moduły i pokazuje przegląd: ile jest do poprawy, ile do
@@ -91,23 +100,27 @@ przejrzenia. Kliknięcie uwagi pokazuje miejsce w dokumencie.
 
 | Moduł | Co sprawdza | Poprawka |
 |---|---|---|
-| Struktura | spis treści, poziomy i numeracja rozdziałów, wymagane części i ich kolejność, słowa kluczowe, długość abstraktu i celu pracy, liczba stron | numeracja rozdziałów, tytuł zapisany zwykłym tekstem → nagłówek |
+| Struktura pracy | spis treści, poziomy i numeracja rozdziałów, wymagane części i ich kolejność, słowa kluczowe, długość streszczenia i celu pracy, liczba stron | numeracja rozdziałów, tytuł zapisany zwykłym tekstem → nagłówek |
 | Cel i wnioski | cele, pytania badawcze i hipotezy ze Wstępu wobec wniosków z Zakończenia, wnioski spoza celów, tytuł wobec celu głównego; porównuje Gemini na Twoje polecenie (dostaje tekst Wstępu, Zakończenia i jedną linię tytułu – „Sprawdź całą pracę” tego nie wysyła), a Przybornik sprawdza, czy każdy cytat jest w pracy | tylko wskazania, bez propozycji treści |
-| Bibliografia i przypisy | przypisy harwardzkie bez pozycji i pozycje bez przypisu, kolejność alfabetyczna, zapis pozycji i przypisów, stare źródła i Wikipedia, cytaty bez przypisu | zapis przypisów, sortowanie bibliografii |
-| Bliskość do źródeł | fragmenty przepisane ze źródeł bez cudzysłowu (domyślnie od 12 słów z rzędu) i bliskie parafrazy; porównanie bez AI, tylko z Twoimi źródłami – to nie jest system antyplagiatowy uczelni | tylko wskazania, „Pokaż w źródle” otwiera podgląd |
+| Bibliografia i przypisy | przypisy harwardzkie bez pozycji i pozycje bez przypisu, kolejność alfabetyczna, zapis pozycji i przypisów, starsze pozycje i Wikipedia, cytaty bez przypisu | zapis przypisów, sortowanie bibliografii |
+| Podobieństwo do źródeł | fragmenty przepisane ze źródeł bez cudzysłowu (domyślnie od 12 słów z rzędu) i bliskie parafrazy; porównanie bez AI, tylko z Twoimi źródłami – to nie jest system antyplagiatowy uczelni | tylko wskazania, „Pokaż w źródle” otwiera podgląd |
 | Tabele, ryciny i załączniki | podpisy i ich miejsce, źródła pod tabelami, numeracja, odwołania w tekście, spis tabel i rycin | przenumerowanie z podglądem, podpis nad tabelą, spis z linkami |
 | Styl | forma osobowa, liczby cyfrą czy słownie, czasy we Wstępie i Zakończeniu, zapowiedzi w streszczeniu | tylko wskazania |
 | Uwagi redakcyjne | kolokwializmy, zdania od progu z Wymagań (domyślnie 40 słów), powtórzenia tego samego słowa blisko siebie | tylko wskazania |
 | Skróty | skrótowce spoza wykazu skrótów, nieużyte pozycje wykazu, kolejność wykazu, rozwinięcie przy pierwszym użyciu | tylko wskazania |
-| Typografia | pojedyncze litery na końcu wiersza, cudzysłowy „…”, półpauzy, wielokropek, zbędne spacje | pojedynczo albo „Popraw wszystkie” |
+| Polska typografia | pojedyncze litery na końcu wiersza, cudzysłowy „…”, półpauzy, wielokropek, zbędne spacje | pojedynczo albo „Popraw wszystkie” |
 | Formatowanie | czcionka, rozmiar, interlinia, wyrównanie, wcięcie, marginesy, A4, tytuły rozdziałów, podpisy, rozdział od nowej strony | formatowanie i wielkość liter w tytułach; „Ustaw wymagane formatowanie” poprawia wszystko naraz i ustawia style dokumentu, żeby nowy tekst miał od razu właściwą czcionkę |
+
+<p align="center"><img src="docs/zrzuty/modul.png" width="280" alt="Moduł Bibliografia i przypisy z grupami uwag"></p>
 
 Uwagi „do przejrzenia”, które są w porządku, możesz **ukryć** (pojedynczo albo całą grupę). Ukryta
 uwaga wraca sama, gdy zmienisz tekst akapitu, a „Przywróć wszystkie ukryte” cofa wszystko.
-**Strona tytułowa** od uczelni jest pomijana – wszystko przed pierwszym podziałem strony
-(można to wyłączyć).
+**Strona tytułowa** od uczelni jest pomijana – wszystko przed pierwszym podziałem strony, chyba że
+wcześniej zaczyna się już treść (np. nagłówek „Wstęp”). Można to wyłączyć w Wymaganiach.
 
-**Postęp** – karta nad „Sprawdź całą pracę” pokazuje liczbę słów, ile stron brakuje do minimum
+### Postęp
+
+Karta nad „Sprawdź całą pracę” pokazuje liczbę słów, ile stron brakuje do minimum
 z Wymagań i przyrost od ostatniego otwarcia. Po kliknięciu: słowa w każdej części pracy, wykres
 z ostatnich 30 dni i etapy (progi słów, połowa i całe minimum stron, wszystkie wymagane części,
 bibliografia i cała praca bez uwag do poprawy). Przy nowym etapie panel pokazuje krótkie
@@ -115,18 +128,24 @@ gratulacje – można je wyłączyć w ustawieniach. Historię (data i liczba s�
 Przybornik zapisuje w dokumencie, kiedy otwierasz panel, więc widzą ją wszyscy, którzy otwierają
 dokument z Przybornikiem; w ustawieniach można ją wyczyścić.
 
+<p align="center"><img src="docs/zrzuty/postep.png" width="280" alt="Widok Postęp: słowa, strony do minimum, części pracy"></p>
+
 ### Wymagania uczelni
 
 Domyślne wymagania formatowania i struktury pochodzą z regulaminu i poradnika uczelni, dla której
 powstał Przybornik. Jeśli piszesz gdzie indziej, zmień je na ekranie „Wymagania uczelni” albo
-kliknij „Wczytaj ze źródeł” – Gemini wypełni je z regulaminu wśród Twoich źródeł, a Ty sprawdzasz
+kliknij „Wczytaj wymagania ze źródeł” – Gemini wypełni je z regulaminu wśród Twoich źródeł, a Ty sprawdzasz
 wynik przed zapisem. Wymagania zapisują się w dokumencie, więc każda praca może mieć własne.
+
+<p align="center"><img src="docs/zrzuty/wymagania.png" width="280" alt="Wymagania uczelni – wymagane części pracy"></p>
 
 ### Wygoda
 
 - **„Powiększ”** w stopce otwiera Przybornik w dużym, pływającym oknie – wygodniejszym od wąskiego panelu.
 - **Polski i angielski interfejs**, wybierany według konta Google albo w ustawieniach.
-- **„Zgłoś uwagę”** w stopce wysyła wiadomość prosto do autora, bez konta na GitHubie.
+- **„Napisz do autora”** w stopce wysyła wiadomość prosto do autora, bez konta na GitHubie.
+
+<p align="center"><img src="docs/zrzuty/okno.png" width="760" alt="Okno „Powiększ”: lista modułów i uwagi redakcyjne obok siebie"></p>
 
 ## Dobrze wiedzieć
 
@@ -148,7 +167,7 @@ w danym dokumencie – inne osoby z dostępem mają własne.
 **Numery stron** w cytatach są znane tylko wtedy, gdy plik miał powtarzające się stopki z numerami.
 W pozostałych przypadkach (np. Word) odwołanie wskazuje plik i rozdział.
 
-**Klucz API** zapisuje się w ustawieniach Twojego konta Google, nie w dokumencie – inne osoby
+**Klucz Gemini** zapisuje się w ustawieniach Twojego konta Google, nie w dokumencie – inne osoby
 z dostępem do dokumentu go nie zobaczą.
 
 ### Uprawnienia
@@ -158,17 +177,13 @@ z dostępem do dokumentu go nie zobaczą.
 | `documents.currentonly` | praca tylko z bieżącym dokumentem |
 | `drive.readonly` | czytanie plików z folderu źródeł |
 | `drive.file` | zapisywanie własnych plików dodatku (teksty źródeł); nie daje dostępu do innych plików |
-| `script.external_request` | połączenie z Gemini i pobieranie tekstu z Dysku |
+| `script.external_request` | połączenie z Gemini, pobieranie tekstu z Dysku, sprawdzanie nowej wersji na GitHubie (raz dziennie) i wysyłanie wiadomości „Napisz do autora” |
 | `script.container.ui` | menu i panel boczny |
 
-## Co planujemy
+## Pomysły i zgłoszenia
 
-- dziennik użycia AI, przydatny do oświadczenia o korzystaniu z AI,
-- karty źródeł ze streszczeniem i najważniejszymi tezami,
-- dodawanie pozycji bibliografii po numerze DOI lub ISBN,
-- różne nazwy tego samego pojęcia i uwagi redakcyjne (za długie zdania, powtórzenia),
-- pytania, jakie mógłby zadać promotor, i porównanie celów pracy z wnioskami,
-- licznik postępu.
+Masz pomysł albo coś nie działa? Kliknij „Napisz do autora” w stopce panelu albo załóż zgłoszenie
+na GitHubie: https://github.com/wisbartosz/DocsTools/issues
 
 ## Dla programistów
 

@@ -222,13 +222,17 @@ function progressPages_() {
   const state = pageState_();
   const exact = cachedPages_(state);
   if (exact !== null) return { count: exact, exact: true };
+  const estimate = estimatedPages_(state);
+  return estimate === null ? null : { count: estimate, exact: false };
+}
+
+function estimatedPages_(state) {
   const props = docProps_();
   const cached = progressReadJson_(props, PROGRESS_PAGES_PROP);
-  if (cached && state && cached.state === state) return { count: cached.count, exact: false };
+  if (cached && state && cached.state === state) return cached.count;
   const estimate = estimatePages_();
-  if (estimate === null) return null;
-  if (state) props.setProperty(PROGRESS_PAGES_PROP, JSON.stringify({ count: estimate, state: state }));
-  return { count: estimate, exact: false };
+  if (estimate !== null && state) props.setProperty(PROGRESS_PAGES_PROP, JSON.stringify({ count: estimate, state: state }));
+  return estimate;
 }
 
 function progressCongratsOn_() {
@@ -247,7 +251,7 @@ function getProgress(checks) {
   const rules = currentStructureRules_();
   const required = parseSections_(rules.sections);
   const missing = required.filter(function (names) {
-    return !doc.headings.some(function (heading) { return matchesSection_(heading.text, names); });
+    return sectionHeadingIndex_(doc.headings, names) < 0;
   }).map(function (names) { return names[0].charAt(0).toUpperCase() + names[0].slice(1); });
   const stats = {
     words: counted.words,

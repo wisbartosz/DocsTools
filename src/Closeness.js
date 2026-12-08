@@ -348,7 +348,7 @@ function closenessParagraphs_() {
     const level = headingLevel_(p.heading);
     if (level && p.text.trim()) {
       if (skipLevel && level <= skipLevel) skipLevel = 0;
-      const back = level === 1 ? FORMAT_BACK_MATTER.test(p.text) : CLOSENESS_REFERENCES_HEADING.test(p.text.trim());
+      const back = level === 1 ? formatBackMatter_(p.text) : CLOSENESS_REFERENCES_HEADING.test(p.text.trim());
       if (!skipLevel && (back || CLOSENESS_SKIP_HEADING.test(p.text))) skipLevel = level;
       return;
     }

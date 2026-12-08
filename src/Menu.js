@@ -1,16 +1,12 @@
 const APP_SHORT_NAME = 'PDZ';
 const APP_NAME = 'Przybornik dyplomowanej Żabki';
-const APP_VERSION = '0.31.0';
+const APP_VERSION = '1.0.0';
 
 function onOpen() {
   DocumentApp.getUi()
     .createMenu(APP_SHORT_NAME)
     .addItem(t_('menu.open', { name: APP_NAME }), 'showSidebar')
     .addToUi();
-}
-
-function onInstall() {
-  onOpen();
 }
 
 function showSidebar() {

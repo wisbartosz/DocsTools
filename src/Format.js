@@ -6,7 +6,8 @@ const FORMAT_KINDS = ['page', 'margins', 'font', 'size', 'color', 'lineSpacing',
 const FORMAT_DOCUMENT_KINDS = { page: true, margins: true };
 const FORMAT_SIDES = ['top', 'right', 'bottom', 'left'];
 const FORMAT_ALIGNMENTS = ['', 'JUSTIFY', 'LEFT'];
-const FORMAT_BACK_MATTER = /bibliograf|pi.miennictw|literatur|references|spis (rycin|tabel|rysunk)|aneks|za..cznik|appendix/i;
+const FORMAT_BACK_MATTER = /bibliograf|pi.miennictw|literatur|netografi|references|spis (rycin|tabel|rysunk)|aneks|za..cznik|appendix/i;
+const FORMAT_CONTENT_CHAPTER = /(^|\s)(przegl.d\S*|analiz[ay]|om.wieni\S*)( \S+)? literatur|(^|\s)w (.wietle )?literatur/i;
 const FORMAT_DEFAULT_RULES = {
   font: 'Calibri',
   size: 12,
@@ -308,10 +309,18 @@ function formatContext_() {
   const paragraphs = documentParagraphs_(body);
   let seenHeading = false;
   let backMatter = false;
+  let listLevel = 0;
   paragraphs.forEach(function (entry) {
     if (entry.heading === 'HEADING1' && !entry.inTable) {
       seenHeading = true;
-      backMatter = FORMAT_BACK_MATTER.test(entry.text);
+      backMatter = formatBackMatter_(entry.text);
+    }
+    const level = entry.inTable || !entry.text.trim() ? 0 : headingLevel_(entry.heading);
+    if (level) {
+      if (listLevel && level <= listLevel) listLevel = 0;
+      if (FIG_LIST_HEADING.test(normalizeTitle_(entry.text))) listLevel = level;
+    } else {
+      entry.figureList = listLevel > 0;
     }
     entry.isBody = seenHeading;
     entry.backMatter = backMatter;
@@ -361,11 +370,11 @@ function paragraphFormatIssues_(entry, rules, ctx) {
     const lower = level.uppercase && entry.text !== entry.text.toLocaleUpperCase();
     if (lower) problems.push(t_('format.notUpper'));
     if (problems.length) issues.push({ kind: entry.heading === 'HEADING1' ? 'heading1' : 'heading2', detail: problems.join('; '), uppercase: !!lower });
-    if (rules.noHeadingPeriod && /[^.]\.\s*$/.test(entry.text)) issues.push({ kind: 'headingPeriod', detail: '' });
+    if (rules.noHeadingPeriod && headingEndsWithPeriod_(entry.text)) issues.push({ kind: 'headingPeriod', detail: '' });
     if (entry.heading === 'HEADING1' && rules.chapterNewPage && !startsOnNewPage_(entry, ctx)) issues.push({ kind: 'chapterPage', detail: '' });
     return issues;
   }
-  if (entry.heading !== 'NORMAL') return issues;
+  if (entry.heading !== 'NORMAL' || entry.figureList) return issues;
   const style = ctx.styles.NORMAL;
   if (formatCaption_(entry.text)) {
     if (rules.captionSize) {
@@ -583,4 +592,21 @@ let formatBareCaption_ = null;
 function formatCaption_(text) {
   if (!formatBareCaption_) formatBareCaption_ = new RegExp('^\\s*' + FIG_LABELS + '\\s*(?:nr\\.?\\s*)?\\d+(?:\\.\\d+)*(?:\\s*[.:\\u2013\\u2014-]|\\s*$)', 'iu');
   return !!parseCaption_(text) || formatBareCaption_.test(String(text || ''));
+}
+
+function formatBackMatter_(text) {
+  const title = styleTitle_(text);
+  if (!FORMAT_BACK_MATTER.test(title)) return false;
+  if (/^(wykaz|spis|bibliograf|pi.miennictw|aneks|za..cznik|append)/.test(title)) return true;
+  if (FORMAT_CONTENT_CHAPTER.test(title)) return false;
+  return !(styleChapter_(text) && /^literatur\S* przedmiotu/.test(title));
+}
+
+const FORMAT_ABBREVIATIONS = /^(r|w|wyd|np|itp|itd|tzw|ok|ul|al|nr|str|cz|ust|pkt|por|ds|mgr|dr|prof|sp|oprac|zob|tj|jw|ang|godz|mln|mld|tys|z\u0142|proc|etc|Inc|Ltd|Corp|vs)\.$/;
+
+function headingEndsWithPeriod_(text) {
+  const clean = String(text || '').trim();
+  if (!/[^.]\.$/.test(clean)) return false;
+  const last = clean.split(/\s+/).pop();
+  return !FORMAT_ABBREVIATIONS.test(last) && !/\.\p{L}+\.$/u.test(last);
 }

@@ -1,12 +1,15 @@
   let checkView = 'overview';
 
+  let pendingNotice = null;
+
   function confirmAiNotice() {
     if (!aiOn()) {
       showMessage(t('ai.err.disabled'), 'error');
       return Promise.resolve(false);
     }
     if (settings.aiNoticeAccepted) return Promise.resolve(true);
-    return new Promise(resolve => {
+    if (pendingNotice) return pendingNotice;
+    pendingNotice = new Promise(resolve => {
       $('notice-thesis').checked = settings.aiThesis !== false;
       $('ai-notice').classList.remove('hidden');
       $('btn-notice-accept').disabled = false;
@@ -38,7 +41,12 @@
         $('ai-notice').classList.add('hidden');
         resolve(false);
       };
-    });
+      $('ai-notice').onkeydown = e => {
+        if (e.key === 'Escape') $('btn-notice-cancel').click();
+      };
+      $('btn-notice-accept').focus();
+    }).finally(() => { pendingNotice = null; });
+    return pendingNotice;
   }
 
   let previousTab = 'check';
@@ -46,7 +54,11 @@
   function switchTab(name) {
     const current = document.querySelector('.panel:not(.hidden)');
     if (current && current.id !== 'tab-settings' && current.id !== 'tab-' + name) previousTab = current.id.replace('tab-', '');
-    document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === name));
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.tab === name);
+      if (tab.dataset.tab === name) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
     if (name === 'assistant') {
       assistantUnread = 0;
       renderAssistantTab();

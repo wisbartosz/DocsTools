@@ -6,7 +6,7 @@
 
 Przybornik dyplomowanej Żabki (PDZ) i Instalator PDZ to narzędzia open source. Autor nie
 prowadzi żadnego serwera, nie używa analityki ani reklam i nie zbiera danych poza
-wiadomościami, które sam wyślesz przez „Zgłoś uwagę”. Wszystko działa na Twoim koncie
+wiadomościami, które sam wyślesz przez „Napisz do autora”. Wszystko działa na Twoim koncie
 Google.
 
 **Co zapisuje Przybornik i gdzie**
@@ -21,7 +21,8 @@ Google.
   wyczyścić w ustawieniach. Włączenie gratulacji i lista już pokazanych etapów zapisują się
   w ustawieniach użytkownika.
 - Teksty wyciągnięte ze źródeł zapisują się na Twoim Dysku Google, w folderze
-  `PDZ – dane` wewnątrz folderu ze źródłami.
+  `PDZ – dane` wewnątrz folderu ze źródłami. Gdy folder ze źródłami jest tylko do odczytu,
+  `PDZ – dane` powstaje w głównym folderze Twojego Dysku.
 
 **Co jest wysyłane poza Twoje konto Google**
 
@@ -29,19 +30,23 @@ Google.
   pytanie, wcześniejsza część rozmowy, dołączony fragment pracy oraz – w trybie „Ze źródłami” –
   teksty zaznaczonych źródeł. Porównanie „Cel i wnioski” wysyła tekst Wstępu (albo rozdziału
   z celem pracy), tekst Zakończenia i jedną linię ze strony tytułowej uznaną za tytuł – panel
-  pokazuje ją przed wysłaniem. Zapytanie jest wysyłane Twoim kluczem API, więc
+  pokazuje ją przed wysłaniem. „Wczytaj wymagania ze źródeł” wysyła fragmenty wszystkich
+  przetworzonych źródeł dotyczące formatowania i struktury pracy (najwyżej ok. 60 tys. znaków),
+  niezależnie od tego, które źródła są zaznaczone w Asystencie. Zapytanie jest wysyłane Twoim kluczem API, więc
   obowiązują Cię warunki Google dla Gemini API. Na darmowym planie Google może
   wykorzystywać te treści do ulepszania swoich usług. Przybornik przypomina o tym przy
   pierwszym użyciu AI.
 - W ustawieniach, w karcie „Funkcje AI”, możesz wyłączyć wszystkie funkcje AI – wtedy
   Przybornik nic nie wysyła do Gemini – albo samo wysyłanie tekstu pracy (zaznaczonego
   fragmentu i „Cel i wnioski”).
-- Do autora trafia tylko to, co sam wyślesz przez „Zgłoś uwagę”: treść wiadomości,
+- Do autora trafia tylko to, co sam wyślesz przez „Napisz do autora”: treść wiadomości,
   adres e-mail (jeśli go podasz) oraz informacje techniczne: wersja Przybornika, język,
   ustawienia regionalne konta, widok (panel boczny albo okno), wybrany model, przeglądarka, ostatni komunikat błędu i to, czy klucz API oraz folder
   źródeł są ustawione. Treść pracy, źródła i klucz API nie są wysyłane. Wiadomość
   przychodzi mailem na konto Google autora i służy tylko do poprawiania Przybornika
   oraz odpowiedzi, jeśli podasz adres.
+- Raz dziennie Przybornik pobiera z publicznego repozytorium na GitHubie plik z numerem
+  najnowszej wersji. Nie wysyła przy tym żadnych Twoich danych.
 - Podgląd źródła („Pokaż w źródle” przy cytacie) wczytuje w Twojej przeglądarce
   bibliotekę pdf.js (Mozilla) z serwera cdnjs.cloudflare.com; Przybornik sprawdza jej
   sumę kontrolną przed uruchomieniem. Plik PDF przeglądarka pobiera wtedy bezpośrednio
@@ -80,7 +85,8 @@ account.
   them. You can clear the history in the settings. Whether congratulations are on and the
   list of milestones already shown are stored in your user properties.
 - Text extracted from your sources is saved in your Google Drive, in the `PDZ – dane`
-  folder inside your sources folder.
+  folder inside your sources folder. When the sources folder is read-only, `PDZ – dane` is
+  created in the top folder of your Drive.
 
 **What is sent outside your Google account**
 
@@ -88,7 +94,10 @@ account.
   conversation, an attached passage of your thesis and – in the "From sources" mode – the text of
   the selected sources are sent to the Google Gemini API. The "Aims and conclusions" comparison
   sends the text of the Introduction (or the chapter with the aim), the Conclusion and one line
-  from the title page taken as the title – the panel shows that line before sending. Requests
+  from the title page taken as the title – the panel shows that line before sending. "Load
+  requirements from sources" sends the parts of all processed sources about formatting and
+  thesis structure (up to about 60,000 characters), whichever sources are selected in the
+  Assistant. Requests
   use your own API key, so Google's Gemini API terms apply to you. On the free tier Google may use this content to improve
   its services. The toolkit reminds you about this the first time you use AI.
 - In the settings, in the "AI features" card, you can turn off all AI features – the toolkit
@@ -100,6 +109,8 @@ account.
   folder are set. Your thesis, sources and API key are never sent. The message arrives by
   email in the author's Google account and is used only to improve the toolkit and to
   reply, if you left an address.
+- Once a day the toolkit downloads a file with the latest version number from the public
+  GitHub repository. None of your data is sent.
 - The source preview ("Show in source" next to a quote) loads the pdf.js library
   (Mozilla) from cdnjs.cloudflare.com in your browser; the toolkit checks its checksum
   before running it. Your browser then downloads the PDF directly from your Google Drive

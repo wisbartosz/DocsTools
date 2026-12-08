@@ -24,10 +24,23 @@ function parseSections_(text) {
     .filter(function (names) { return names.length; });
 }
 
+const SECTION_CONTENT_TITLE = /^literatura przedmiotu/;
+
 function matchesSection_(title, names) {
   const normalized = normalizeTitle_(title);
+  if (names.indexOf(normalized) >= 0) return true;
+  if (SECTION_CONTENT_TITLE.test(normalized) && /^\s*(\d|[IVXLC]+\.|rozdzia|chapter)/i.test(String(title || ''))) return false;
   return names.some(function (name) {
-    return normalized === name || normalized.indexOf(name + ' ') === 0 || normalized.indexOf(name + ':') === 0;
+    return normalized.indexOf(name + ' ') === 0 || normalized.indexOf(name + ':') === 0;
+  });
+}
+
+function sectionHeadingIndex_(headings, names) {
+  const prefix = headings.findIndex(function (h) { return matchesSection_(h.text, names); });
+  if (prefix >= 0) return prefix;
+  return headings.findIndex(function (h) {
+    const normalized = normalizeTitle_(h.text);
+    return names.some(function (name) { return normalized.indexOf(name + ' ') === 0; });
   });
 }
 
@@ -44,19 +57,30 @@ function headingNumber_(text) {
 
 function numberingIssues_(headings) {
   const issues = [];
-  const numbered = headings.filter(function (h) { return h.level <= 2 && !h.isList && headingNumber_(h.text); });
+  const numberOf = function (h) {
+    if (h.level > 2 || h.isList) return null;
+    const number = headingNumber_(h.text);
+    if (!number) return null;
+    if (number.parts.length > 1) return number;
+    if (number.parts[0] >= 100) return null;
+    return number.period || !/^\p{Ll}/u.test(h.text.slice(number.start + number.text.length).trim()) ? number : null;
+  };
+  const numbered = headings.filter(function (h) { return h.level <= 2 && !h.isList && numberOf(h); });
   const periodStyle = {};
   [1, 2].forEach(function (level) {
     const ofLevel = numbered.filter(function (h) { return h.level === level; });
-    const withPeriod = ofLevel.filter(function (h) { return headingNumber_(h.text).period; }).length;
+    const withPeriod = ofLevel.filter(function (h) { return numberOf(h).period; }).length;
     periodStyle[level] = withPeriod * 2 >= ofLevel.length;
   });
+  const firstNumbered = headings.findIndex(function (h) { return h.level === 1 && numberOf(h); });
+  let lastNumbered = -1;
+  headings.forEach(function (h, i) { if (h.level === 1 && numberOf(h)) lastNumbered = i; });
   let chapter = 0;
   let section = 0;
   let parentNumbered = false;
   headings.forEach(function (heading, index) {
     if (heading.isList || heading.level > 2) return;
-    const number = headingNumber_(heading.text);
+    const number = numberOf(heading);
     if (heading.level === 1) {
       parentNumbered = !!number;
       section = 0;
@@ -72,11 +96,8 @@ function numberingIssues_(headings) {
     const expectedSection = chapter + '.' + section + (periodStyle[2] ? '.' : '');
     if (number.text !== expectedSection) issues.push({ index: index, actual: number.text, expected: expectedSection });
   });
-  const firstNumbered = headings.findIndex(function (h) { return h.level === 1 && headingNumber_(h.text); });
-  let lastNumbered = -1;
-  headings.forEach(function (h, i) { if (h.level === 1 && headingNumber_(h.text)) lastNumbered = i; });
   headings.forEach(function (heading, index) {
-    if (heading.level === 1 && !heading.isList && !headingNumber_(heading.text) && index > firstNumbered && index < lastNumbered && firstNumbered >= 0) {
+    if (heading.level === 1 && !heading.isList && !numberOf(heading) && index > firstNumbered && index < lastNumbered && firstNumbered >= 0) {
       issues.push({ index: index, actual: '', expected: null });
     }
   });
@@ -256,7 +277,7 @@ function checkStructure(options) {
   let lastPosition = -1;
   let lastName = '';
   required.forEach(function (names) {
-    const position = ctx.headings.findIndex(function (h) { return matchesSection_(h.text, names); });
+    const position = sectionHeadingIndex_(ctx.headings, names);
     const label = names[0].charAt(0).toUpperCase() + names[0].slice(1);
     if (position < 0) {
       const untagged = ctx.paragraphs.filter(function (entry) {
@@ -666,7 +687,7 @@ function documentPages_(minPages) {
   const state = pageState_();
   const cached = cachedPages_(state);
   if (cached !== null) return { count: cached, approx: false };
-  const estimate = estimatePages_();
+  const estimate = estimatedPages_(state);
   if (estimate !== null && estimate >= minPages * PAGE_SAFE_FACTOR) return { count: estimate, approx: true };
   const exact = countPages_();
   if (exact !== null) {

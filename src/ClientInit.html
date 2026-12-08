@@ -14,6 +14,12 @@
 
   $('btn-process').addEventListener('click', () => run(processSources));
 
+  [['folder-input', 'btn-save-folder'], ['key-input', 'btn-save-key']].forEach(([input, button]) => {
+    $(input).addEventListener('keydown', e => {
+      if (e.key === 'Enter') $(button).click();
+    });
+  });
+
   $('btn-save-folder').addEventListener('click', () => run(async () => {
     settings = await call('saveSourceFolder', $('folder-input').value);
     $('folder-input').value = '';
@@ -156,10 +162,7 @@
     tip.addEventListener('blur', () => tip.classList.remove('pinned'));
   });
 
-  $('btn-open-rules').addEventListener('click', () => {
-    showCheckView('rules');
-    loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
-  });
+  $('btn-open-rules').addEventListener('click', () => openRules());
 
   $('btn-check-all').addEventListener('click', () => run(checkAll));
 
@@ -191,11 +194,7 @@
     run(changeCheckType);
   });
 
-  $('btn-title-page-rules').addEventListener('click', () => {
-    showCheckView('rules');
-    showRulesPane('general');
-    loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
-  });
+  $('btn-title-page-rules').addEventListener('click', () => openRules('general'));
 
   $('skip-title-page').addEventListener('change', () => {
     renderOverview();
@@ -281,7 +280,7 @@
   if (UI_MODE === 'window') {
     $('rail-rules').addEventListener('click', () => {
       switchTab('check');
-      showCheckView('rules');
+      openRules();
     });
     document.querySelectorAll('#rail-sections .rail-link').forEach(link => link.addEventListener('click', () => {
       const pane = document.querySelector('.rules-pane[data-pane="' + link.dataset.pane + '"]');
@@ -302,6 +301,7 @@
     renderSettings();
     await loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
   }).then(() => {
+    if (!settings) return;
     loadProgress();
     return Promise.all([loadSources(), loadModels(), loadAssistant()]).catch(e => showMessage(errorText(e), 'error'));
   });

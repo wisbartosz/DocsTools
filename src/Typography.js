@@ -13,7 +13,7 @@ const TYPO_RULES = {
     const span = /„[^„”\n\r\u000b]{0,300}”/g;
     let found;
     while ((found = span.exec(text)) !== null) polish.push([found.index, found.index + found[0].length]);
-    return matchAll_(text, /([„"])([^„“”"\n\r\u000b]{1,300})([“”"])/g, function (m) {
+    return matchAll_(text, /(„|(?<!\d)")([^„“”"\n\r\u000b]{1,300})([“”"])/g, function (m) {
       const open = m[1];
       const close = m[3];
       if (open === '„' && close === '”') return null;

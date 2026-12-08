@@ -37,7 +37,7 @@
     <span id="update-banner-text"></span>
     <button id="btn-update-banner" class="link"><?= t_('update.bannerAction') ?></button>
   </div>
-  <div id="message" class="message hidden"></div>
+  <div id="message" class="message hidden" role="alert"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <div id="preview" class="preview hidden"></div>
 
@@ -175,7 +175,7 @@
         <span id="module-info" class="info-tip" tabindex="0" role="img"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
         <button id="btn-module-recheck" class="icon-btn" aria-label="<?= t_('check.recheck') ?>" title="<?= t_('check.recheck') ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
       </div>
-      <div id="module-error" class="message error hidden"></div>
+      <div id="module-error" class="message error hidden" role="alert"></div>
       <div id="module-filters" class="filter-chips"></div>
       <section class="module-view hidden" data-module="structure">
         <div class="muted small module-hint collapsed"><?= t_('structure.hint') ?></div>
@@ -300,11 +300,11 @@
           <label class="rules-check"><input id="srule-toc" type="checkbox"> <?= t_('structure.rules.toc') ?></label>
           <label class="rules-check"><input id="srule-numbering" type="checkbox"> <?= t_('structure.rules.numbering') ?></label>
           <span class="rules-wide muted"><?= t_('structure.rules.keywords') ?></span>
-          <input id="srule-keywords-min" type="number" min="0" step="1"><input id="srule-keywords-max" type="number" min="0" step="1">
+          <input id="srule-keywords-min" type="number" min="0" step="1" aria-label="<?= t_('structure.rules.keywords') ?>, <?= t_('rules.from') ?>"><input id="srule-keywords-max" type="number" min="0" step="1" aria-label="<?= t_('structure.rules.keywords') ?>, <?= t_('rules.to') ?>">
           <span class="rules-wide muted"><?= t_('structure.rules.abstract') ?></span>
-          <input id="srule-abstract-min" type="number" min="0" step="10"><input id="srule-abstract-max" type="number" min="0" step="10">
+          <input id="srule-abstract-min" type="number" min="0" step="10" aria-label="<?= t_('structure.rules.abstract') ?>, <?= t_('rules.from') ?>"><input id="srule-abstract-max" type="number" min="0" step="10" aria-label="<?= t_('structure.rules.abstract') ?>, <?= t_('rules.to') ?>">
           <span class="rules-wide muted"><?= t_('structure.rules.aim') ?></span>
-          <input id="srule-aim-min" type="number" min="0" step="10"><input id="srule-aim-max" type="number" min="0" step="10">
+          <input id="srule-aim-min" type="number" min="0" step="10" aria-label="<?= t_('structure.rules.aim') ?>, <?= t_('rules.from') ?>"><input id="srule-aim-max" type="number" min="0" step="10" aria-label="<?= t_('structure.rules.aim') ?>, <?= t_('rules.to') ?>">
           <label for="srule-min-pages"><?= t_('structure.rules.minPages') ?></label><input id="srule-min-pages" type="number" min="0" step="1">
         </div>
       </section>
@@ -431,7 +431,7 @@
         <button id="btn-change-folder" class="link strong"><?= t_('settings.change') ?></button>
       </div>
       <div id="folder-editor" class="card-editor hidden">
-        <input id="folder-input" type="text" placeholder="<?= t_('settings.folder.placeholder') ?>">
+        <input id="folder-input" type="text" placeholder="<?= t_('settings.folder.placeholder') ?>" aria-label="<?= t_('settings.folder.placeholder') ?>">
         <div class="row buttons">
           <button id="btn-save-folder" class="primary"><?= t_('settings.folder.save') ?></button>
         </div>
@@ -474,7 +474,7 @@
         <button id="btn-change-key" class="link strong"><?= t_('settings.change') ?></button>
       </div>
       <div id="key-editor" class="card-editor hidden">
-        <input id="key-input" type="password" placeholder="<?= t_('settings.key.placeholder') ?>" autocomplete="off">
+        <input id="key-input" type="password" placeholder="<?= t_('settings.key.placeholder') ?>" aria-label="<?= t_('settings.key.placeholder') ?>" autocomplete="off">
         <div class="row buttons">
           <button id="btn-save-key" class="primary"><?= t_('settings.key.save') ?></button>
           <button id="btn-clear-key"><?= t_('settings.key.clear') ?></button>
@@ -547,8 +547,8 @@
   </footer>
 
   <div id="ai-notice" class="overlay hidden">
-    <div class="notice">
-      <h3><?= t_('notice.title') ?></h3>
+    <div class="notice" role="dialog" aria-modal="true" aria-labelledby="ai-notice-title">
+      <h3 id="ai-notice-title"><?= t_('notice.title') ?></h3>
       <p><?= t_('notice.body') ?></p>
       <p><?= t_('notice.warning') ?></p>
       <label class="notice-check"><input id="notice-thesis" type="checkbox" checked><span><?= t_('notice.thesis') ?></span></label>
