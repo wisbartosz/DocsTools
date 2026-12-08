@@ -15,7 +15,7 @@ AI Studio – you don't have to pay for Gemini or have Google Workspace.
 **The toolkit doesn't write your thesis for you and never changes it on its own.** It shows you
 what to fix; a fix is applied only when you click "Fix".
 
-Current version: **1.1.0** · [changelog](https://github.com/wisbartosz/DocsTools/releases)
+Current version: **1.1.1** · [changelog](https://github.com/wisbartosz/DocsTools/releases)
 
 <p align="center"><img src="docs/zrzuty/sprawdz.png" width="760" alt="A thesis document and the toolkit panel after “Check the whole thesis” (Polish interface)"></p>
 

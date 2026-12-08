@@ -35,13 +35,27 @@ function matchesSection_(title, names) {
   });
 }
 
+const STRUCTURE_PART_ROLES = { bibliography: true, appendix: true };
+
+function requiredSectionRole_(names) {
+  for (let i = 0; i < names.length; i++) {
+    const role = sectionNameRole_(names[i]);
+    if (STRUCTURE_PART_ROLES[role]) return role;
+  }
+  return null;
+}
+
 function sectionHeadingIndex_(headings, names) {
-  const prefix = headings.findIndex(function (h) { return matchesSection_(h.text, names); });
-  if (prefix >= 0) return prefix;
+  const role = requiredSectionRole_(names);
   return headings.findIndex(function (h) {
-    const normalized = normalizeTitle_(h.text);
-    return names.some(function (name) { return normalized.indexOf(name + ' ') === 0; });
+    return matchesSection_(h.text, names) && (!role || !h.section || h.section === role);
   });
+}
+
+function withSectionRoles_(paragraphs, headings) {
+  const roles = documentSectionRoles_(paragraphs);
+  headings.forEach(function (heading) { heading.section = roles[heading.position]; });
+  return headings;
 }
 
 function headingNumber_(text) {
@@ -431,7 +445,7 @@ function structureContext_() {
       if (title.trim()) tocEntries.push(title);
     });
   }
-  return { paragraphs: paragraphs, headings: headings, toc: toc, tocEntries: tocEntries };
+  return { paragraphs: paragraphs, headings: withSectionRoles_(paragraphs, headings), toc: toc, tocEntries: tocEntries };
 }
 
 function sectionWords_(ctx, headingIndex) {

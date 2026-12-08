@@ -211,7 +211,12 @@ function progressItems_() {
     return { level: level && p.text.trim() ? level : 0, text: p.text, role: null };
   });
   const roles = styleRoles_(items);
-  items.forEach(function (item, index) { if (item.level) item.role = roles[index]; });
+  const sections = sectionRoles_(items);
+  items.forEach(function (item, index) {
+    if (!item.level) return;
+    item.role = roles[index];
+    item.section = sections[index];
+  });
   return { items: items, headings: items.filter(function (item) { return item.level; }) };
 }
 

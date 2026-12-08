@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0",
-  "tag": "v1.1.0",
+  "version": "1.1.1",
+  "tag": "v1.1.1",
   "notes": {
-    "pl": "Wersja 1.1: wszystkie moduły tak samo rozpoznają części pracy. Numery rzymskie, wykazy aktów prawnych i orzecznictwa, aneksy po angielsku są rozpoznawane wszędzie; rozdziały z nazwą części w tytule („Rozdział 2. Aneksja Krymu”) są sprawdzane; o nazwach dwuznacznych („Literatura”, „Źródła”) decyduje treść pod nagłówkiem; moduł Bibliografia wybiera właściwą listę.",
-    "en": "Version 1.1: all modules recognise thesis parts the same way. Roman numerals, lists of legal acts and case law, and English appendices are recognised everywhere; chapters whose title contains a part name are checked; ambiguous names (\"Literatura\", \"Źródła\") are decided by the content under the heading; the bibliography check picks the right list."
+    "pl": "Poprawka 1.1.1: Struktura i Postęp rozpoznają bibliografię tak samo jak pozostałe moduły. Rozdział „Literatura przedmiotu” z tekstem nie jest już brany za wymaganą bibliografię – w szkicu bez bibliografii widać, że jej brakuje, a w gotowej pracy znika fałszywa uwaga o kolejności części.",
+    "en": "Fix 1.1.1: Structure and Progress recognise the bibliography the same way as the other modules. A \"Literatura przedmiotu\" chapter with text no longer counts as the required bibliography – a draft without one shows it as missing, and a false part-order remark disappears."
   }
 }
