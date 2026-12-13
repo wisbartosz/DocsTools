@@ -36,6 +36,8 @@ function getSettings() {
     aiEnabled: aiEnabled_(),
     aiThesis: aiThesisSetting_(),
     progressCongrats: progressCongratsOn_(),
+    chatHistory: chatHistoryOn_(),
+    chatArchive: chatArchiveOn_(),
     progressHistory: getProgressHistoryInfo(),
     uiLanguageSetting: savedUiLanguage_(),
     updateUrl: updateUrl_(),

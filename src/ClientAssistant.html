@@ -82,10 +82,40 @@
 
   function threadHistory(thread) {
     if (!thread) return [];
-    const lastSearch = thread.turns.filter(turn => turn.query).pop();
-    return thread.turns
+    const turns = thread.turns.map(turnContext);
+    const lastSearch = turns.filter(turn => turn.query).pop();
+    return turns
       .filter(turn => !turn.query || turn === lastSearch)
       .map(turn => ({ question: turn.question, answer: turn.answer, query: turn.query || null, chat: turn.chat || null }));
+  }
+
+  function turnContext(record) {
+    const result = record.result;
+    if (record.mode === 'search') return { question: result.context.question, answer: result.context.answer, query: result.context.query };
+    if (record.mode === 'gemini') {
+      return {
+        question: 'Question to Gemini without the sources: ' + record.label,
+        answer: '[General-knowledge answer from Gemini, not from the sources \u2013 not a fact from the sources] ' + result.answer,
+        chat: record.label,
+      };
+    }
+    return { question: record.label, answer: result.raw !== undefined ? result.raw : result.answer };
+  }
+
+  function turnSave(target, label, fragmentText, selected, skipped) {
+    return {
+      threadId: target ? target.id : newChatId(),
+      followUp: !!target,
+      off: settings.chatHistory === false,
+      saved: !!target && target.store === 'saved',
+      localOnly: !!target && target.store === 'local',
+      earlier: target && target.store === 'retry' ? target.turns : null,
+      turnId: newChatId(),
+      label: label,
+      fragment: fragmentText,
+      sourceNames: selected && selected.length < assistant.sources.length ? selected.map(s => s.name) : null,
+      skipped: skipped || 0,
+    };
   }
 
   async function confirmFragmentNotice() {
@@ -108,24 +138,41 @@
     const target = activeThread;
     const attached = fragment;
     const fragmentText = !thesisOn() ? '' : attached ? attached.text : (target ? target.fragment : '');
-    const result = await callGemini($('btn-ask'), 'askGemini', question, threadHistory(target), fragmentText);
+    const save = turnSave(target, question, attached ? attached.text : '', null, 0);
+    const result = await callGemini($('btn-ask'), 'askGemini', question, threadHistory(target), fragmentText, save);
     if (!result) return;
     hideMessage();
     if (fragment === attached) removeFragment();
-    appendTurn(target, typed, question, fragmentText, attached, thread => addGeminiTurn(thread, question, result, attached ? attached.text : ''));
+    appendTurn(target, typed, save.threadId, result);
   }
 
-  function appendTurn(target, typed, label, fragmentText, attached, build) {
-    let thread = target;
-    if (!thread) {
-      thread = { fragment: fragmentText, turns: [] };
-      thread.element = renderThread(thread, label);
-      threads.push(thread);
-      $('answers').append(thread.element);
-    } else if (attached) {
-      thread.fragment = attached.text;
+  function appendTurn(target, typed, threadId, result) {
+    const record = result.turn;
+    const hidden = chatState.pending[threadId];
+    if (hidden) {
+      if (!hidden.thread.turnElements[record.id]) renderTurn(hidden.thread, record);
+      hidden.thread.updated = record.at;
+      hidden.thread.store = nextThreadStore(hidden.thread.store, result.history);
+      historySaved(result.history);
+      if ($('question').value === typed) $('question').value = '';
+      return;
     }
-    const turn = build(thread);
+    if (chatState.deleted.has(threadId)) {
+      if (result.history && result.history.saved) {
+        call('deleteChatThread', threadId)
+          .then(() => loadHistory(false))
+          .catch(e => console.warn('Deleting a conversation failed: ' + errorText(e)));
+      }
+      if ($('question').value === typed) $('question').value = '';
+      return;
+    }
+    let thread = target && threads.includes(target) ? target : threads.find(item => item.id === threadId);
+    if (!thread) thread = addThread(target ? Object.assign(threadRecord(target), { store: target.store }) : { id: threadId, created: record.at, updated: record.at, turns: [] });
+    const turn = thread.turnElements[record.id] || renderTurn(thread, record);
+    thread.updated = record.at;
+    thread.store = nextThreadStore(thread.store, result.history);
+    moveThreadToEnd(thread);
+    historySaved(result.history);
     if ($('question').value === typed) $('question').value = '';
     if (activeThread === target) {
       selectThread(thread, false);
@@ -136,16 +183,35 @@
     notifyAssistant();
   }
 
-  function addGeminiTurn(thread, question, result, fragmentText) {
+  function renderTurn(thread, record) {
+    const build = record.mode === 'gemini' ? buildGeminiTurn : record.mode === 'search' ? buildSearchTurn : buildSourcesTurn;
+    const turn = build(record);
+    if (record.fragment) thread.fragment = record.fragment;
+    thread.turns.push(record);
+    thread.turnElements[record.id] = turn;
+    if (thread.turns.length === 1) setThreadTitle(thread);
+    thread.turnsElement.append(turn);
+    return turn;
+  }
+
+  function turnFragmentBox(main, fragmentText) {
+    if (!fragmentText) return;
+    const box = el('details', 'thread-fragment');
+    box.append(el('summary', '', t('assistant.fragment.inThread')), el('div', 'fragment-text', fragmentText));
+    main.append(box);
+  }
+
+  function turnSourcesLine(main, record) {
+    if (record.sourceNames) main.append(el('div', 'thread-sources', t('assistant.threadSources', { names: record.sourceNames.join(', ') })));
+  }
+
+  function buildGeminiTurn(record) {
+    const result = record.result;
     const turn = el('div', 'turn gemini-turn');
     const main = el('div', 'turn-main');
     turn.append(main);
-    main.append(el('div', 'bubble-mode', t('gemini.bubbleLabel')), el('div', 'bubble gemini-bubble', question));
-    if (fragmentText) {
-      const box = el('details', 'thread-fragment');
-      box.append(el('summary', '', t('assistant.fragment.inThread')), el('div', 'fragment-text', fragmentText));
-      main.append(box);
-    }
+    main.append(el('div', 'bubble-mode', t('gemini.bubbleLabel')), el('div', 'bubble gemini-bubble', record.label));
+    turnFragmentBox(main, record.fragment);
     main.append(el('div', 'gemini-answer-label', t('gemini.answerLabel')));
     const answer = el('div', 'answer gemini-answer');
     result.answer.split(/\n{2,}/).forEach(part => { if (part.trim()) answer.append(el('p', '', part.trim())); });
@@ -155,12 +221,6 @@
     copy.addEventListener('click', () => copyText(result.answer, 'gemini.copied'));
     actions.append(copy);
     turn.append(actions, ...answerNotes(result));
-    thread.turns.push({
-      question: 'Question to Gemini without the sources: ' + question,
-      answer: '[General-knowledge answer from Gemini, not from the sources – not a fact from the sources] ' + result.answer,
-      chat: question,
-    });
-    thread.turnsElement.append(turn);
     return turn;
   }
 
@@ -173,31 +233,28 @@
       return;
     }
     const selected = assistant.sources.filter(s => s.selected);
-    const result = await withLoading($('btn-ask'), () => call('searchSources', query, selected.map(s => s.id), Object.fromEntries(selected.map(s => [s.id, s.name]))));
+    const skipped = sources.filter(s => TO_PROCESS.includes(s.status)).length;
+    const save = turnSave(target, query, '', selected, skipped);
+    const result = await withLoading($('btn-ask'), () => call('searchSources', query, selected.map(s => s.id), Object.fromEntries(selected.map(s => [s.id, s.name])), save));
     hideMessage();
-    appendTurn(target, typed, query, '', null, thread => addSearchTurn(thread, query, result, selected));
+    appendTurn(target, typed, save.threadId, result);
   }
 
-  function addSearchTurn(thread, query, result, selected) {
+  function buildSearchTurn(record) {
     const turn = el('div', 'turn search-turn');
     const main = el('div', 'turn-main');
-    main.append(el('div', 'bubble-mode', t('search.bubbleLabel')), el('div', 'bubble search-bubble', query));
-    if (selected.length < assistant.sources.length) {
-      main.append(el('div', 'thread-sources', t('assistant.threadSources', { names: selected.map(s => s.name).join(', ') })));
-    }
-    main.append(renderSearchResults(result));
+    main.append(el('div', 'bubble-mode', t('search.bubbleLabel')), el('div', 'bubble search-bubble', record.label));
+    turnSourcesLine(main, record);
+    main.append(renderSearchResults(record.result, record.skipped));
     turn.append(main);
-    thread.turns.push({ question: result.context.question, answer: result.context.answer, query: result.context.query });
-    thread.turnsElement.append(turn);
     return turn;
   }
 
-  function renderSearchResults(result) {
+  function renderSearchResults(result, skipped) {
     const box = el('div', 'search-results');
     if (!result.total) box.append(el('div', 'search-summary', t('search.none')));
     else box.append(el('div', 'search-summary', countText('search.hits', result.total) + ' ' + countText('search.files', result.files.length)));
     result.files.forEach(file => box.append(renderSearchFile(file)));
-    const skipped = sources.filter(s => TO_PROCESS.includes(s.status)).length;
     if (skipped) box.append(el('div', 'muted small', countText('search.skipped', skipped)));
     return box;
   }
@@ -288,36 +345,6 @@
     else scrollToTop($('tab-assistant'));
   }
 
-  function renderThreadList() {
-    const unread = threads.some(thread => thread.unread);
-    $('assistant-threads').classList.toggle('hidden', !threads.length);
-    $('assistant-threads-summary').textContent = t('assistant.threadsSummary', { count: threads.length });
-    $('assistant-threads').querySelector('summary').classList.toggle('has-dot', unread);
-    fillThreadList($('thread-list'));
-    if (UI_MODE === 'window') {
-      fillThreadList($('rail-thread-list'));
-      renderRail();
-    }
-  }
-
-  function fillThreadList(list) {
-    const hadFocus = document.activeElement && list.contains(document.activeElement);
-    list.innerHTML = '';
-    threads.slice().reverse().forEach(thread => {
-      const button = el('button', 'rail-item rail-thread' + (thread === activeThread ? ' active' : ''));
-      button.append(el('span', 'rail-thread-label', thread.label));
-      if (thread.unread) button.append(el('span', 'tab-dot'));
-      button.title = thread.title;
-      if (thread === activeThread) button.setAttribute('aria-current', 'true');
-      button.addEventListener('click', () => {
-        switchTab('assistant');
-        selectThread(thread);
-      });
-      list.append(button);
-      if (hadFocus && thread === activeThread) button.focus();
-    });
-  }
-
   function renderAssistantStart() {
     if (!settings) return;
     const hasFolder = !!settings.sourceFolderName;
@@ -370,6 +397,7 @@
   }
 
   async function loadAssistant() {
+    loadHistory(chatState.ver === null).catch(e => showMessage(errorText(e), 'error'));
     if (!settings.sourceFolderName) {
       assistantLoaded = true;
       renderAssistantStart();
@@ -502,40 +530,50 @@
     const selected = assistant.sources.filter(s => s.selected);
     const history = threadHistory(target);
     const fragmentText = !thesisOn() ? '' : attached ? attached.text : (target ? target.fragment : '');
-    const result = await callGemini($('btn-ask'), 'askAssistant', question, selected.map(s => s.id), history, fragmentText);
+    const save = turnSave(target, question, attached ? attached.text : '', selected, 0);
+    const result = await callGemini($('btn-ask'), 'askAssistant', question, selected.map(s => s.id), history, fragmentText, save);
     if (!result) return;
     hideMessage();
     if (fragment === attached) removeFragment();
-    appendTurn(target, typed, question, fragmentText, attached, thread => addTurn(thread, question, result, attached ? attached.text : '', selected));
+    appendTurn(target, typed, save.threadId, result);
   }
 
-  function renderThread(thread, firstQuestion) {
-    const card = el('div', 'thread');
-    const title = thread.fragment ? (UI_LANG === 'pl' ? '„' : '“') + thread.fragment.slice(0, 80) + '” · ' + firstQuestion : firstQuestion;
-    thread.title = title;
-    thread.label = firstQuestion;
+  function addThread(data) {
+    const thread = { id: data.id, created: data.created, updated: data.updated, turns: [], turnElements: {}, fragment: '', store: data.store || null, unread: false };
+    thread.element = el('div', 'thread');
     thread.turnsElement = el('div', 'turns');
-    card.append(thread.turnsElement);
-    return card;
+    thread.element.append(thread.turnsElement);
+    threads.push(thread);
+    $('answers').append(thread.element);
+    data.turns.forEach(record => renderTurn(thread, record));
+    return thread;
   }
 
-  function addTurn(thread, question, result, fragmentText, selected) {
+  function setThreadTitle(thread) {
+    const first = thread.turns[0];
+    thread.label = first.label;
+    thread.mode = first.mode;
+    thread.title = thread.fragment ? (UI_LANG === 'pl' ? '„' : '“') + thread.fragment.slice(0, 80) + '” · ' + first.label : first.label;
+  }
+
+  function moveThreadToEnd(thread) {
+    const index = threads.indexOf(thread);
+    if (index >= 0 && index !== threads.length - 1) {
+      threads.splice(index, 1);
+      threads.push(thread);
+    }
+  }
+
+  function buildSourcesTurn(record) {
+    const result = record.result;
     const turn = el('div', 'turn');
     const main = el('div', 'turn-main');
     turn.append(main);
-    main.append(el('div', 'bubble', question));
-    if (fragmentText) {
-      const box = el('details', 'thread-fragment');
-      box.append(el('summary', '', t('assistant.fragment.inThread')), el('div', 'fragment-text', fragmentText));
-      main.append(box);
-    }
-    if (selected.length < assistant.sources.length) {
-      main.append(el('div', 'thread-sources', t('assistant.threadSources', { names: selected.map(s => s.name).join(', ') })));
-    }
-    if (result.raw) {
+    main.append(el('div', 'bubble', record.label));
+    turnFragmentBox(main, record.fragment);
+    turnSourcesLine(main, record);
+    if (result.raw !== undefined) {
       main.append(el('div', 'not-found', t('assistant.rawNote')), el('p', 'raw', result.raw), ...answerNotes(result));
-      thread.turns.push({ question: question, answer: result.raw });
-      thread.turnsElement.append(turn);
       return turn;
     }
     if (!result.found) main.append(el('div', 'not-found', t('assistant.notFound')));
@@ -556,8 +594,6 @@
     copy.addEventListener('click', () => copyAnswer(result));
     actions.append(copy);
     turn.append(actions, ...answerNotes(result));
-    thread.turns.push({ question: question, answer: result.answer });
-    thread.turnsElement.append(turn);
     return turn;
   }
 

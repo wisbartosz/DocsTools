@@ -635,6 +635,23 @@
   #btn-new-thread { color: var(--accent); }
   button.rail-thread { display: flex; align-items: center; gap: 4px; }
   .rail-thread-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .rail-thread-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .rail-thread-text .rail-thread-label { display: block; }
+  .rail-thread-meta { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  .thread-row { display: flex; align-items: center; gap: 2px; }
+  .thread-row button.rail-thread { flex: 1; min-width: 0; }
+  button.icon-btn.thread-delete { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 15px; color: var(--muted); }
+  .thread-row:not(:hover):not(:focus-within):not(.active) button.thread-delete { opacity: .55; }
+  .threads-foot:empty { display: none; }
+  .threads-foot { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; border-top: 1px solid var(--divider); }
+  .rail-sub .threads-foot { padding: 6px 0 0; border-top: 0; }
+  .threads-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  button.threads-archive-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 12.5px; white-space: nowrap; text-align: left; }
+  .rail-sub button.threads-archive-toggle { padding: 4px 12px; }
+  button.btn-small.danger { color: var(--err); }
+  .threads-archive { display: flex; flex-direction: column; gap: 2px; padding: 6px 0 2px; border-radius: 8px; background: var(--surface); }
+  .threads-archive-note { padding: 0 8px 4px; }
+  .threads-archive > .muted { padding: 0 8px; }
   @keyframes pane-flash { from { box-shadow: 0 0 0 2px var(--accent); } to { box-shadow: 0 0 0 2px transparent; } }
   body.window .rules-pane.pane-flash { animation: pane-flash 1.6s ease-out; }
   button.rail-thread.active, button.rail-thread.active:not(:disabled):hover { background: #fff; border-color: var(--border); }
@@ -756,7 +773,7 @@
   #gemini-off { display: none; border-bottom: 0; }
   #gemini-card.ai-off #gemini-off { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   #gemini-card.ai-off > :not(.card-title):not(#gemini-off) { display: none; }
-  #ai-thesis-row.inactive { color: var(--muted); cursor: default; }
+  #ai-thesis-row.inactive, #chat-archive-row.inactive { color: var(--muted); cursor: default; }
   #import-off { margin: -4px 0 10px; }
   .notice-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; margin: 0 0 10px; cursor: pointer; }
   .notice-check input { margin-top: 2px; accent-color: var(--accent); }

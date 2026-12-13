@@ -1,8 +1,8 @@
 {
-  "version": "1.1.9",
-  "tag": "v1.1.9",
+  "version": "1.2.0",
+  "tag": "v1.2.0",
   "notes": {
-    "pl": "Poprawka 1.1.9: porządek w kodzie panelu, bez zmian w działaniu.",
-    "en": "Fix 1.1.9: tidier panel code, no change in behaviour."
+    "pl": "Wersja 1.2: rozmowy z Asystentem są zapamiętywane dla każdej pracy – wracają po ponownym otwarciu dokumentu i są te same w panelu i w dużym oknie. Starsze trafiają do archiwum na Twoim Dysku.",
+    "en": "Version 1.2: Assistant conversations are remembered for each thesis – they come back when you reopen the document and are the same in the sidebar and the big window. Older ones go to an archive on your Drive."
   }
 }

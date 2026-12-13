@@ -15,7 +15,7 @@ AI Studio – you don't have to pay for Gemini or have Google Workspace.
 **The toolkit doesn't write your thesis for you and never changes it on its own.** It shows you
 what to fix; a fix is applied only when you click "Fix".
 
-Current version: **1.1.9** · [changelog](https://github.com/wisbartosz/DocsTools/releases)
+Current version: **1.2.0** · [changelog](https://github.com/wisbartosz/DocsTools/releases)
 
 <p align="center"><img src="docs/zrzuty/sprawdz.png" width="760" alt="A thesis document and the toolkit panel after “Check the whole thesis” (Polish interface)"></p>
 
@@ -79,6 +79,10 @@ document after updating.
   that the quote really appears in the text; if the sources don't answer the question, it says so
   plainly. The conversation works like a chat, and "Copy with references" copies the answer with
   its sources.
+- **Conversation history.** Conversations stay after the panel is closed and also appear in the
+  "Enlarge" window. The "Conversations" list shows up to the last 30 with their dates; older ones go to a
+  private archive on your Drive and you can return to them. Only you see them; delete them from the
+  list or in Settings.
 - **Search in your sources.** The "Search" mode in the switch above the question box. Search works
   without AI: any word form (Polish inflections included), and "in quotes" for the exact phrase.
   Results show the passage and page, and "Show in source" opens the preview at that page.

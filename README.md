@@ -14,7 +14,7 @@ AI Studio – nie trzeba płacić za Gemini ani mieć Google Workspace.
 **Przybornik nie pisze pracy za Ciebie i niczego w niej nie zmienia sam z siebie.** Pokazuje miejsca
 do poprawy; poprawkę wprowadza dopiero wtedy, gdy klikniesz „Popraw”.
 
-Aktualna wersja: **1.1.9** · [historia zmian](https://github.com/wisbartosz/DocsTools/releases)
+Aktualna wersja: **1.2.0** · [historia zmian](https://github.com/wisbartosz/DocsTools/releases)
 
 <p align="center"><img src="docs/zrzuty/sprawdz.png" width="760" alt="Dokument z pracą i panel Przybornika po „Sprawdź całą pracę”"></p>
 
@@ -74,6 +74,9 @@ odśwież dokument.
   cytatem i stroną (gdy ją znamy) przy każdym źródle. Przybornik sam sprawdza, czy cytat naprawdę
   jest w tekście; gdy w źródłach nie ma odpowiedzi, mówi to wprost. Rozmowa działa jak czat,
   a „Kopiuj z przypisami” kopiuje odpowiedź z listą źródeł.
+- **Historia rozmów.** Rozmowy zostają po zamknięciu panelu i są też w oknie „Powiększ”. Lista
+  „Rozmowy” pokazuje do 30 ostatnich z datą; starsze trafiają do prywatnego archiwum na Twoim Dysku
+  i można do nich wrócić. Rozmowy widzisz tylko Ty; usuniesz je z listy albo w Ustawieniach.
 - **Szukanie w źródłach.** Tryb „Szukaj” w przełączniku nad polem pytania. Szukanie działa
   bez AI: słowa w dowolnej formie („próba” znajdzie „próby”), a „w cudzysłowie” – dokładnie to
   wyrażenie. Wyniki pokazują fragment i stronę, a „Pokaż w źródle” otwiera podgląd na tej stronie.

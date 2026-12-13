@@ -13,7 +13,7 @@ const CHAT_SYSTEM_PROMPT = [
   'Answer in the same language as the question. Plain text, no Markdown. Be concise and concrete.',
 ].join('\n');
 
-function askGemini(question, history, fragment) {
+function askGemini(question, history, fragment, save) {
   const text = String(question || '').replace(/<<<|>>>/g, ' ').trim().slice(0, CHAT_MAX_QUESTION_CHARS);
   if (!text) throw userError_('gemini.err.empty');
   if (String(fragment || '').trim()) requireThesisAi_();
@@ -22,7 +22,7 @@ function askGemini(question, history, fragment) {
     contents: [{ role: 'user', parts: chatParts_(text, history, fragment) }],
     generationConfig: { temperature: 0.7 },
   }, { feature: 'chat', thinking: 'LOW', primaryAttempts: 1 });
-  return { answer: String(result.text || '').trim(), model: result.model, fallback: result.fallback };
+  return chatAttach_({ answer: String(result.text || '').trim(), model: result.model, fallback: result.fallback }, save, 'gemini');
 }
 
 function chatParts_(question, history, fragment) {

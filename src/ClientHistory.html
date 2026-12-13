@@ -1,0 +1,473 @@
+  const HISTORY_FOCUS_GAP = 10000;
+
+  const HISTORY_TAB_GAP = 3000;
+
+  const TRASH_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+  const ARCHIVE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3H3zM5 10v10h14V10M10 14h4"/></svg>';
+
+  const chatState = { ver: null, archived: 0, checkedAt: 0, request: 0, archiveOpen: false, archive: null, archiveLoading: false, pending: {}, pendingArchived: {}, deleted: new Set(), failShown: false, corruptShown: false, savingSettings: false };
+
+  let clearHistoryArmed = null;
+
+  function newChatId() {
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    return Date.now().toString(36) + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function loadHistory(full) {
+    const request = ++chatState.request;
+    chatState.checkedAt = Date.now();
+    const result = await call('getChatHistory', full ? null : chatState.ver);
+    if (request !== chatState.request) return;
+    applyHistory(result);
+  }
+
+  function checkHistory(gap) {
+    if (!assistantLoaded || Date.now() - chatState.checkedAt < gap) return;
+    loadHistory(chatState.ver === null).catch(e => console.warn('History check failed: ' + errorText(e)));
+  }
+
+  function applyHistory(result) {
+    if (chatState.ver !== null && result.ver < chatState.ver) return;
+    setArchived(result.archived);
+    if (result.corrupt && !chatState.corruptShown) {
+      chatState.corruptShown = true;
+      showMessage(t('history.corrupt'), 'warn');
+    }
+    if (!result.same) mergeHistory(result.threads || []);
+    chatState.ver = result.ver;
+    renderThreadList();
+    renderChatSettings();
+  }
+
+  function setArchived(count) {
+    const value = count || 0;
+    if (value === chatState.archived) return;
+    chatState.archived = value;
+    chatState.archive = null;
+    if (chatState.archiveOpen) loadArchive();
+  }
+
+  function archivedCount() {
+    return Math.max(0, chatState.archived - Object.keys(chatState.pendingArchived).length);
+  }
+
+  function nextThreadStore(current, history) {
+    const state = history || {};
+    if (current === 'local') return 'local';
+    if (state.saved) return 'saved';
+    if (state.gone) return 'local';
+    if (state.off) return current === 'saved' ? 'saved' : 'local';
+    if (state.failed) return current === 'saved' ? 'saved' : 'retry';
+    return current || 'local';
+  }
+
+  function staleThread(thread, serverIds) {
+    return thread.store === 'saved' && !serverIds.has(thread.id) && thread !== activeThread;
+  }
+
+  function mergeHistory(saved) {
+    const ids = new Set(saved.map(thread => thread.id));
+    threads.filter(thread => staleThread(thread, ids)).forEach(removeThreadLocally);
+    saved.filter(data => !chatState.deleted.has(data.id) && !chatState.pending[data.id]).forEach(data => {
+      const local = threads.find(thread => thread.id === data.id);
+      if (!local) {
+        addThread(Object.assign({}, data, { store: 'saved' }));
+        return;
+      }
+      mergeTurns(local, data.turns);
+      local.store = 'saved';
+      local.updated = Math.max(local.updated || 0, data.updated || 0);
+    });
+    threads.sort((a, b) => (a.updated || 0) - (b.updated || 0));
+  }
+
+  function mergeTurns(thread, records) {
+    const missing = records.filter(record => !thread.turnElements[record.id]).sort((a, b) => (a.at || 0) - (b.at || 0));
+    if (!missing.length) return;
+    const last = thread.turns.length ? thread.turns[thread.turns.length - 1].at || 0 : 0;
+    if ((missing[0].at || 0) >= last) {
+      missing.forEach(record => renderTurn(thread, record));
+      return;
+    }
+    const all = thread.turns.concat(missing).sort((a, b) => (a.at || 0) - (b.at || 0));
+    thread.turnsElement.innerHTML = '';
+    thread.turns = [];
+    thread.turnElements = {};
+    thread.fragment = '';
+    all.forEach(record => renderTurn(thread, record));
+  }
+
+  function removeThreadLocally(thread) {
+    const index = threads.indexOf(thread);
+    if (index < 0) return;
+    threads.splice(index, 1);
+    thread.element.remove();
+    thread.element.classList.remove('active');
+    if (activeThread === thread) selectThread(null, false);
+  }
+
+  function historySaved(state) {
+    if (state && state.failed && !chatState.failShown) {
+      chatState.failShown = true;
+      showMessage(t('history.saveFailed'), 'warn');
+    }
+    if (!state || !state.saved) return;
+    setArchived(state.archived);
+    if (chatState.ver !== null && state.ver === chatState.ver + 1) chatState.ver = state.ver;
+    else loadHistory(false).catch(e => console.warn('History reload failed: ' + errorText(e)));
+    if (state.needsArchive) archiveHistory();
+    else if (chatState.archiveOpen && !chatState.archiveLoading) {
+      chatState.archive = null;
+      loadArchive();
+    }
+    renderChatSettings();
+  }
+
+  function archiveHistory() {
+    call('archiveChatHistory')
+      .then(result => {
+        chatState.archive = null;
+        applyHistory(result);
+        if (chatState.archiveOpen) loadArchive();
+      })
+      .catch(e => console.warn('Archiving conversations failed: ' + errorText(e)));
+  }
+
+  function threadRecord(thread) {
+    return { id: thread.id, created: thread.created, updated: thread.updated, turns: thread.turns };
+  }
+
+  function deleteThread(thread) {
+    const wasActive = thread === activeThread;
+    removeThreadLocally(thread);
+    renderThreadList();
+    chatState.pending[thread.id] = { thread, wasActive };
+    showToast(t('history.deleted', { name: shortLabel(thread.label) }), () => undoDelete(thread.id), t('ignore.undo'), () => commitDelete(thread.id));
+  }
+
+  function commitDelete(id) {
+    const pending = chatState.pending[id];
+    if (!pending) return;
+    delete chatState.pending[id];
+    chatState.deleted.add(id);
+    if (pending.thread.store !== 'saved') return;
+    call('deleteChatThread', id)
+      .then(state => historyChanged(state))
+      .catch(e => {
+        showMessage(errorText(e), 'error');
+        chatState.deleted.delete(id);
+        loadHistory(true).catch(err => console.warn('History reload failed: ' + errorText(err)));
+      });
+  }
+
+  function commitAllDeletes() {
+    if (!Object.keys(chatState.pending).length && !Object.keys(chatState.pendingArchived).length) return;
+    Object.keys(chatState.pending).forEach(commitDelete);
+    Object.keys(chatState.pendingArchived).forEach(commitArchived);
+    hideToast();
+  }
+
+  function undoDelete(id) {
+    const pending = chatState.pending[id];
+    if (!pending) return;
+    delete chatState.pending[id];
+    threads.push(pending.thread);
+    $('answers').append(pending.thread.element);
+    threads.sort((a, b) => (a.updated || 0) - (b.updated || 0));
+    if (pending.wasActive) selectThread(pending.thread);
+    else renderThreadList();
+    loadHistory(true).catch(e => console.warn('History reload failed: ' + errorText(e)));
+  }
+
+  function historyChanged(state) {
+    setArchived(state.archived);
+    if (chatState.ver !== null && state.ver === chatState.ver + 1) chatState.ver = state.ver;
+    else loadHistory(false).catch(e => console.warn('History reload failed: ' + errorText(e)));
+    renderThreadList();
+    renderChatSettings();
+  }
+
+  function shortLabel(text) {
+    const value = String(text || '');
+    return value.length > 60 ? value.slice(0, 57) + '…' : value;
+  }
+
+  function historyDate(time) {
+    if (!time) return '';
+    const date = new Date(time);
+    const locale = UI_LANG === 'pl' ? 'pl-PL' : 'en-US';
+    const clock = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    const today = new Date();
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    if (date.toDateString() === today.toDateString()) return t('history.today', { time: clock });
+    if (date.toDateString() === yesterday.toDateString()) return t('history.yesterday', { time: clock });
+    const options = { day: 'numeric', month: 'short' };
+    if (date.getFullYear() !== today.getFullYear()) options.year = 'numeric';
+    return date.toLocaleDateString(locale, options);
+  }
+
+  function modeLabel(mode) {
+    return t('assistant.mode.' + (mode === 'gemini' || mode === 'search' ? mode : 'sources'));
+  }
+
+  function savedThreadCount() {
+    return threads.filter(thread => thread.store === 'saved').length;
+  }
+
+  function renderThreadList() {
+    const unread = threads.some(thread => thread.unread);
+    const visible = threads.length > 0 || archivedCount() > 0;
+    $('assistant-threads').classList.toggle('hidden', !visible);
+    $('assistant-threads-summary').textContent = t('assistant.threadsSummary', { count: threads.length });
+    $('assistant-threads').querySelector('summary').classList.toggle('has-dot', unread);
+    fillThreadList($('thread-list'), true);
+    renderThreadsFoot($('threads-foot'), true);
+    if (UI_MODE === 'window') {
+      fillThreadList($('rail-thread-list'), false);
+      renderThreadsFoot($('rail-threads-foot'), false);
+      renderRail();
+    }
+  }
+
+  function fillThreadList(list, withMode) {
+    const hadFocus = document.activeElement && list.contains(document.activeElement);
+    const focusDelete = hadFocus && document.activeElement.classList.contains('thread-delete');
+    list.innerHTML = '';
+    threads.slice().reverse().forEach(thread => {
+      const row = el('div', 'thread-row' + (thread === activeThread ? ' active' : ''));
+      const button = el('button', 'rail-item rail-thread' + (thread === activeThread ? ' active' : ''));
+      const text = el('span', 'rail-thread-text');
+      text.append(el('span', 'rail-thread-label', thread.label));
+      const meta = (withMode ? modeLabel(thread.mode) + ' · ' : '') + historyDate(thread.updated);
+      text.append(el('span', 'rail-thread-meta', meta));
+      button.append(text);
+      if (thread.unread) button.append(el('span', 'tab-dot'));
+      button.title = thread.title;
+      if (thread === activeThread) button.setAttribute('aria-current', 'true');
+      button.addEventListener('click', () => {
+        switchTab('assistant');
+        selectThread(thread);
+      });
+      const remove = threadDeleteButton(thread.label, () => deleteThread(thread));
+      row.append(button, remove);
+      list.append(row);
+      if (hadFocus && thread === activeThread) (focusDelete ? remove : button).focus();
+    });
+    if (hadFocus && !list.contains(document.activeElement)) {
+      const first = list.querySelector('button');
+      if (first) first.focus();
+    }
+  }
+
+  function threadDeleteButton(label, action) {
+    const button = el('button', 'icon-btn thread-delete');
+    button.innerHTML = TRASH_ICON;
+    const text = t('history.delete', { name: shortLabel(label) });
+    button.setAttribute('aria-label', text);
+    button.title = text;
+    button.addEventListener('click', e => {
+      e.stopPropagation();
+      action();
+    });
+    return button;
+  }
+
+  function renderThreadsFoot(foot, withClear) {
+    if (!foot) return;
+    foot.innerHTML = '';
+    const actions = el('div', 'threads-actions');
+    if (archivedCount() > 0 || chatState.archiveOpen) {
+      const toggle = el('button', 'link threads-archive-toggle');
+      toggle.innerHTML = ARCHIVE_ICON;
+      toggle.append(t('history.archive', { count: archivedCount() }));
+      toggle.setAttribute('aria-expanded', String(chatState.archiveOpen));
+      toggle.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleArchive();
+      });
+      actions.append(toggle);
+    }
+    if (withClear && (savedThreadCount() > 0 || archivedCount() > 0)) {
+      const clear = el('button', 'btn-small danger threads-clear', t(clearHistoryArmed ? 'history.clearConfirm' : 'history.clearAll'));
+      clear.addEventListener('click', e => {
+        e.stopPropagation();
+        armClearHistory();
+      });
+      actions.append(clear);
+    }
+    if (actions.childNodes.length) foot.append(actions);
+    if (chatState.archiveOpen) foot.append(renderArchive());
+    if (withClear) foot.append(el('div', 'threads-note muted small', historyNote()));
+  }
+
+  function historyNote() {
+    if (!settings || settings.chatHistory === false) return t('history.note.off');
+    return t(settings.chatArchive === false ? 'history.note.noArchive' : 'history.note.archive');
+  }
+
+  function toggleArchive() {
+    chatState.archiveOpen = !chatState.archiveOpen;
+    if (chatState.archiveOpen && !chatState.archive) loadArchive();
+    renderThreadList();
+  }
+
+  function loadArchive() {
+    chatState.archiveLoading = true;
+    renderThreadList();
+    call('getChatArchive')
+      .then(list => { chatState.archive = list; })
+      .catch(e => showMessage(errorText(e), 'error'))
+      .finally(() => {
+        chatState.archiveLoading = false;
+        renderThreadList();
+      });
+  }
+
+  function renderArchive() {
+    const box = el('div', 'threads-archive');
+    box.append(el('div', 'muted small threads-archive-note', t('history.archiveNote')));
+    if (chatState.archiveLoading) {
+      box.append(el('div', 'muted small', t('history.archiveLoading')));
+      return box;
+    }
+    const list = (chatState.archive || []).filter(item => !chatState.pendingArchived[item.id]);
+    if (!list.length) box.append(el('div', 'muted small', t('history.archiveEmpty')));
+    list.forEach(item => {
+      const row = el('div', 'thread-row');
+      const button = el('button', 'rail-item rail-thread');
+      const text = el('span', 'rail-thread-text');
+      text.append(el('span', 'rail-thread-label', item.label), el('span', 'rail-thread-meta', modeLabel(item.mode) + ' · ' + historyDate(item.updated)));
+      button.append(text);
+      button.title = item.label;
+      button.addEventListener('click', () => reviveThread(item, button));
+      row.append(button, threadDeleteButton(item.label, () => deleteArchived(item)));
+      box.append(row);
+    });
+    return box;
+  }
+
+  function reviveThread(item, button) {
+    run(() => withLoading(button, async () => {
+      const result = await call('reviveChatThread', item.id);
+      chatState.archive = null;
+      applyHistory(result);
+      if (chatState.archiveOpen && !chatState.archive && !chatState.archiveLoading) loadArchive();
+      const thread = threads.find(entry => entry.id === item.id);
+      if (thread) {
+        switchTab('assistant');
+        selectThread(thread);
+      }
+      if (result.needsArchive) archiveHistory();
+    }));
+  }
+
+  function deleteArchived(item) {
+    chatState.pendingArchived[item.id] = item;
+    renderThreadList();
+    renderChatSettings();
+    showToast(t('history.deleted', { name: shortLabel(item.label) }), () => undoArchived(item.id), t('ignore.undo'), () => commitArchived(item.id));
+  }
+
+  function undoArchived(id) {
+    if (!chatState.pendingArchived[id]) return;
+    delete chatState.pendingArchived[id];
+    renderThreadList();
+    renderChatSettings();
+  }
+
+  function commitArchived(id) {
+    if (!chatState.pendingArchived[id]) return;
+    call('deleteChatThread', id)
+      .then(state => {
+        delete chatState.pendingArchived[id];
+        historyChanged(state);
+      })
+      .catch(e => {
+        delete chatState.pendingArchived[id];
+        showMessage(errorText(e), 'error');
+        chatState.archive = null;
+        if (chatState.archiveOpen) loadArchive();
+        renderThreadList();
+      });
+  }
+
+  function armClearHistory() {
+    if (busy) return;
+    if (clearHistoryArmed) {
+      clearTimeout(clearHistoryArmed);
+      clearHistoryArmed = null;
+      run(async () => {
+        if (activeThread && activeThread.store === 'saved') selectThread(null, false);
+        const pending = chatState.pending;
+        const pendingArchived = chatState.pendingArchived;
+        const ids = threads.filter(thread => thread.store === 'saved').map(thread => thread.id).concat(Object.keys(pending));
+        chatState.pending = {};
+        chatState.pendingArchived = {};
+        ids.forEach(id => chatState.deleted.add(id));
+        let result;
+        try {
+          result = await call('clearChatHistory');
+        } catch (e) {
+          ids.forEach(id => chatState.deleted.delete(id));
+          chatState.pending = Object.assign(pending, chatState.pending);
+          chatState.pendingArchived = Object.assign(pendingArchived, chatState.pendingArchived);
+          commitAllDeletes();
+          throw e;
+        }
+        chatState.archive = null;
+        chatState.archiveOpen = false;
+        applyHistory(result);
+        showMessage(t('history.cleared'), 'ok');
+      });
+      renderThreadList();
+      renderChatSettings();
+      return;
+    }
+    clearHistoryArmed = setTimeout(() => {
+      clearHistoryArmed = null;
+      renderThreadList();
+      renderChatSettings();
+    }, 5000);
+    renderThreadList();
+    renderChatSettings();
+  }
+
+  function renderChatSettings() {
+    if (!settings) return;
+    const on = settings.chatHistory !== false;
+    if (!chatState.savingSettings) {
+      $('chat-history-toggle').checked = on;
+      $('chat-archive-toggle').checked = settings.chatArchive !== false;
+      $('chat-archive-toggle').disabled = !on;
+    }
+    $('chat-archive-row').classList.toggle('inactive', !on);
+    $('chat-archive-hint').textContent = t(on ? 'settings.chat.archiveHint' : 'settings.chat.archiveInactive');
+    const archived = archivedCount();
+    const total = savedThreadCount() + archived;
+    $('chat-count-text').textContent = !total ? t('settings.chat.none')
+      : archived ? t('settings.chat.countArchived', { count: countText('history.count', total), archived: archived })
+      : t('settings.chat.count', { count: countText('history.count', total) });
+    $('btn-clear-chat').textContent = t(clearHistoryArmed ? 'history.clearConfirm' : 'history.clearAll');
+    $('btn-clear-chat').disabled = busy || !total;
+  }
+
+  async function saveChatSettings() {
+    const keep = $('chat-history-toggle').checked;
+    const archive = $('chat-archive-toggle').checked;
+    $('chat-history-toggle').disabled = true;
+    $('chat-archive-toggle').disabled = true;
+    chatState.savingSettings = true;
+    try {
+      settings = await call('saveChatSettings', keep, archive);
+    } catch (e) {
+      showMessage(errorText(e), 'error');
+    } finally {
+      chatState.savingSettings = false;
+      $('chat-history-toggle').disabled = false;
+      renderChatSettings();
+      renderThreadList();
+    }
+  }

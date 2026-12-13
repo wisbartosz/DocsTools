@@ -39,6 +39,8 @@
 
   let toastTimer = null;
 
+  let toastClose = null;
+
   function showMessage(text, kind) {
     if (kind === 'error') lastError = text;
     if (kind === 'ok') {
@@ -52,18 +54,21 @@
     box.className = 'message' + (kind ? ' ' + kind : '');
   }
 
-  function showToast(text, undo, label) {
+  function showToast(text, undo, label, onClose) {
+    finishToast();
     const toast = $('toast');
     toast.textContent = text;
     if (undo) {
       const button = el('button', 'toast-action', label || t('ignore.undo'));
       button.addEventListener('click', e => {
         e.stopPropagation();
+        toastClose = null;
         hideToast();
         undo();
       });
       toast.append(button);
     }
+    toastClose = onClose || null;
     toast.classList.remove('hidden');
     scheduleToastHide(Math.min(12000, Math.max(undo ? 7000 : 4000, text.length * 60)));
   }
@@ -79,11 +84,18 @@
   function hideToast() {
     clearTimeout(toastTimer);
     $('toast').classList.add('hidden');
+    finishToast();
+  }
+
+  function finishToast() {
+    const close = toastClose;
+    toastClose = null;
+    if (close) close();
   }
 
   function hideMessage() {
     $('message').className = 'message hidden';
-    hideToast();
+    if (!toastClose) hideToast();
   }
 
   function errorText(e) {

@@ -121,7 +121,7 @@ function getSelectedFragment() {
   return { text: text, chars: text.length };
 }
 
-function askAssistant(question, sourceIds, history, fragment) {
+function askAssistant(question, sourceIds, history, fragment, save) {
   const text = String(question || '').trim();
   if (!text) throw userError_('assistant.err.emptyQuestion');
   const piece = String(fragment || '').trim().slice(0, ASSISTANT_MAX_FRAGMENT_CHARS);
@@ -158,16 +158,16 @@ function askAssistant(question, sourceIds, history, fragment) {
     parsed = JSON.parse(result.text);
   } catch (e) {
     console.warn('Odpowiedź asystenta nie jest poprawnym JSON: ' + e.message);
-    return { model: result.model, fallback: result.fallback, excerpts: !!excerpts, raw: result.text };
+    return chatAttach_({ model: result.model, fallback: result.fallback, excerpts: !!excerpts, raw: result.text }, save, 'sources');
   }
-  return {
+  return chatAttach_({
     model: result.model,
     fallback: result.fallback,
     excerpts: !!excerpts,
     found: parsed.found !== false,
     answer: String(parsed.answer || ''),
     citations: (parsed.citations || []).map(function (c) { return resolveCitation_(c, sources); }),
-  };
+  }, save, 'sources');
 }
 
 function buildHistoryBlock_(history) {

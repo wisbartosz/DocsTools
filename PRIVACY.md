@@ -20,6 +20,11 @@ Google.
   dokumentu. Widzi je każdy, kto otwiera ten dokument z Przybornikiem. Historię można
   wyczyścić w ustawieniach. Włączenie gratulacji i lista już pokazanych etapów zapisują się
   w ustawieniach użytkownika.
+- Rozmowy z Asystentem (pytania, odpowiedzi, wyniki szukania i dołączone fragmenty pracy) zapisują się
+  w ustawieniach użytkownika, osobno dla każdego dokumentu – do 30 ostatnich rozmów. Starsze trafiają do
+  pliku w folderze `PDZ – archiwum rozmów` na Twoim Dysku. Nie widzi ich autor ani inne osoby
+  z dostępem do dokumentu. Zapamiętywanie i archiwum wyłączysz, a zapisane rozmowy usuniesz
+  w ustawieniach, w karcie „Rozmowy z Asystentem”.
 - Teksty wyciągnięte ze źródeł zapisują się na Twoim Dysku Google, w folderze
   `PDZ – dane` wewnątrz folderu ze źródłami. Gdy folder ze źródłami jest tylko do odczytu,
   `PDZ – dane` powstaje w głównym folderze Twojego Dysku.
@@ -84,6 +89,12 @@ account.
   stored in the document properties. Anyone who opens the document with the toolkit can see
   them. You can clear the history in the settings. Whether congratulations are on and the
   list of milestones already shown are stored in your user properties.
+- Assistant conversations (questions, answers, search results and attached passages of your
+  thesis) are stored in your user properties, separately for each document – up to the last 30
+  conversations. Older ones go to a file in the `PDZ – archiwum rozmów` folder on your Drive.
+  Neither the author nor other people with access to the document can see them. You can turn
+  off remembering and the archive, and delete saved conversations, in the settings, in the
+  "Assistant conversations" card.
 - Text extracted from your sources is saved in your Google Drive, in the `PDZ – dane`
   folder inside your sources folder. When the sources folder is read-only, `PDZ – dane` is
   created in the top folder of your Drive.

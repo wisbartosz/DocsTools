@@ -63,6 +63,7 @@
     if (name === 'assistant') {
       assistantUnread = 0;
       renderAssistantTab();
+      checkHistory(HISTORY_TAB_GAP);
     }
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
     if (focusLost) {
@@ -89,5 +90,5 @@
     document.querySelector('.tab[data-tab="check"]').classList.toggle('active', checkOpen && !rulesOpen);
     $('rail-rules').classList.toggle('active', rulesOpen);
     $('rail-sections').classList.toggle('hidden', !rulesOpen);
-    $('rail-threads').classList.toggle('hidden', !threads.length || $('tab-assistant').classList.contains('hidden') || $('assistant-content').classList.contains('hidden'));
+    $('rail-threads').classList.toggle('hidden', (!threads.length && !archivedCount()) || $('tab-assistant').classList.contains('hidden') || $('assistant-content').classList.contains('hidden'));
   }

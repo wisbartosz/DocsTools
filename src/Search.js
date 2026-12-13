@@ -23,7 +23,7 @@ function searchSet_(words) {
   return set;
 }
 
-function searchSources(query, sourceIds, sourceNames) {
+function searchSources(query, sourceIds, sourceNames, save) {
   const names = sourceNames || {};
   const terms = parseSearchQuery_(query);
   if (!terms.length) throw userError_('search.err.empty');
@@ -45,7 +45,7 @@ function searchSources(query, sourceIds, sourceNames) {
     files.push({ sourceId: s.id, name: name, count: hits.length, hits: hits.slice(0, SEARCH_FILE_HITS) });
   });
   files.sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
-  return { total: total, searched: sources.length, files: files, context: searchContext_(query, total, sources.length, files) };
+  return chatAttach_({ total: total, searched: sources.length, files: files, context: searchContext_(query, total, sources.length, files) }, save, 'search');
 }
 
 function searchContext_(query, total, searched, files) {
