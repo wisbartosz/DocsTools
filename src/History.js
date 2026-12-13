@@ -30,7 +30,11 @@ function saveChatSettings(history, archive) {
 }
 
 function chatDocId_() {
-  return DocumentApp.getActiveDocument().getId();
+  return activeDocId_();
+}
+
+function chatOffSummary_(extra) {
+  return Object.assign({ ver: 0, archived: 0, off: true }, extra || {});
 }
 
 function chatEncode_(threads) {
@@ -204,7 +208,8 @@ function chatAttach_(result, save, mode) {
     return result;
   }
   try {
-    result.history = chatAppendTurn_(chatId_(save.threadId), chatStoredTurn_(turn), save);
+    const docId = chatDocId_();
+    result.history = docId ? chatAppendTurn_(docId, chatId_(save.threadId), chatStoredTurn_(turn), save) : { saved: false, off: true };
   } catch (e) {
     console.warn('Nie zapisano tury rozmowy: ' + e.message);
     result.history = { saved: false, failed: true };
@@ -212,8 +217,7 @@ function chatAttach_(result, save, mode) {
   return result;
 }
 
-function chatAppendTurn_(threadId, turn, save) {
-  const docId = chatDocId_();
+function chatAppendTurn_(docId, threadId, turn, save) {
   return chatWithLock_(function (props) {
     const all = props.getProperties();
     const state = chatReadState_(all, docId);
@@ -298,6 +302,7 @@ function chatEvictOthers_(props, docId, archive) {
 
 function getChatHistory(knownVer) {
   const docId = chatDocId_();
+  if (!docId) return chatOffSummary_({ threads: [] });
   let state = chatReadState_(userProps_().getProperties(), docId);
   if (state.corrupt) state = chatWithLock_(function (props) { return chatReadState_(props.getProperties(), docId); });
   if (knownVer !== undefined && knownVer !== null && knownVer === state.meta.ver && !state.corrupt) return chatSummary_(state, { same: true });
@@ -306,6 +311,7 @@ function getChatHistory(knownVer) {
 
 function archiveChatHistory() {
   const docId = chatDocId_();
+  if (!docId) return chatOffSummary_({ threads: [] });
   return chatWithLock_(function (props) {
     const state = chatReadState_(props.getProperties(), docId);
     chatSettle_(props, docId, state, chatArchiveOn_());
@@ -316,6 +322,7 @@ function archiveChatHistory() {
 function deleteChatThread(threadId) {
   const id = chatId_(threadId);
   const docId = chatDocId_();
+  if (!docId) return chatOffSummary_();
   return chatWithLock_(function (props) {
     const state = chatReadState_(props.getProperties(), docId);
     const before = state.threads.length;
@@ -351,6 +358,7 @@ function chatCleanThread_(thread) {
 
 function clearChatHistory() {
   const docId = chatDocId_();
+  if (!docId) return chatOffSummary_({ threads: [] });
   return chatWithLock_(function (props) {
     const state = chatReadState_(props.getProperties(), docId);
     state.threads = [];
@@ -362,7 +370,9 @@ function clearChatHistory() {
 }
 
 function getChatArchive() {
-  const archive = chatArchiveRead_(chatDocId_(), false);
+  const docId = chatDocId_();
+  if (!docId) return [];
+  const archive = chatArchiveRead_(docId, false);
   return archive.threads.slice().reverse().map(function (thread) {
     const first = thread.turns[0] || {};
     return { id: thread.id, label: first.label || '', mode: first.mode || 'sources', updated: thread.updated || 0, turns: thread.turns.length };
@@ -372,6 +382,7 @@ function getChatArchive() {
 function reviveChatThread(threadId) {
   const id = chatId_(threadId);
   const docId = chatDocId_();
+  if (!docId) return chatOffSummary_({ thread: null, threads: [] });
   return chatWithLock_(function (props) {
     const taken = chatArchiveTake_(docId, id);
     const state = chatReadState_(props.getProperties(), docId);

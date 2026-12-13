@@ -1,4 +1,5 @@
 const SOURCE_INDEX_NAME = 'index.json';
+const GOOGLE_DOC_MIME = 'application/vnd.google-apps.document';
 
 const SOURCE_TYPES = {
   'application/vnd.google-apps.document': { label: 'type.gdoc', read: 'export' },
@@ -69,9 +70,9 @@ function processSource(fileId) {
   return describeSource_(file, entry);
 }
 
-function getReadySources_() {
+function getReadySources_(forAi) {
   const index = readSourceIndex_(false);
-  return currentSourceFiles_()
+  return currentSourceFiles_(forAi)
     .map(function (file) {
       const entry = index.data[file.getId()];
       if (describeSource_(file, entry).status !== 'ok') return null;
@@ -95,11 +96,12 @@ function readSourceIndex_(create) {
   return doc;
 }
 
-function currentSourceFiles_() {
+function currentSourceFiles_(forAi) {
   const files = [];
   collectFiles_(DriveApp.getFolderById(getSourceFolderId_()), files);
-  const activeDocId = DocumentApp.getActiveDocument().getId();
-  return files.filter(function (file) { return file.getId() !== activeDocId; });
+  const activeDocId = activeDocId_();
+  if (activeDocId) return files.filter(function (file) { return file.getId() !== activeDocId; });
+  return !forAi || aiThesisSetting_() ? files : files.filter(function (file) { return file.getMimeType() !== GOOGLE_DOC_MIME; });
 }
 
 function collectFiles_(folder, out) {

@@ -356,7 +356,7 @@ function checkStructure(options) {
 }
 
 function showStructureIssue(ref) {
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   let element = null;
   if (ref.toc) {
     const found = doc.getBody().findElement(DocumentApp.ElementType.TABLE_OF_CONTENTS);
@@ -428,7 +428,7 @@ function applyStructureFix_(kind, ref) {
 }
 
 function structureContext_() {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const paragraphs = documentParagraphs_(body, { skipTables: true });
   const headings = [];
   paragraphs.forEach(function (entry, position) {
@@ -462,7 +462,7 @@ function sectionWords_(ctx, headingIndex) {
 
 function countPages_() {
   try {
-    const pdf = DocumentApp.getActiveDocument().getAs('application/pdf').getDataAsString('ISO-8859-1');
+    const pdf = activeDoc_().getAs('application/pdf').getDataAsString('ISO-8859-1');
     return pdfPageCount_(pdf);
   } catch (e) {
     console.warn('Nie udało się policzyć stron: ' + e.message);
@@ -546,7 +546,7 @@ function pageStyles_(body) {
 }
 
 function pageLayout_() {
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   const body = doc.getBody();
   const width = body.getPageWidth() - body.getMarginLeft() - body.getMarginRight();
   const height = body.getPageHeight() - body.getMarginTop() - body.getMarginBottom();
@@ -713,7 +713,7 @@ function documentPages_(minPages) {
 
 function pageState_() {
   try {
-    const doc = DocumentApp.getActiveDocument();
+    const doc = activeDoc_();
     const body = doc.getBody();
     const updated = DriveApp.getFileById(doc.getId()).getLastUpdated().getTime();
     return [updated, body.getNumChildren(), body.getText().length, doc.getFootnotes().length].join(':');

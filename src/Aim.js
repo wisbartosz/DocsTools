@@ -96,7 +96,7 @@ function runAimCheck() {
 
 function aimContext_() {
   const all = [];
-  collectParagraphs_(DocumentApp.getActiveDocument().getBody(), [], false, all);
+  collectParagraphs_(activeDoc_().getBody(), [], false, all);
   const paragraphs = all.filter(function (entry) { return !entry.inTable; });
   paragraphs.forEach(function (entry) {
     entry.heading = String(entry.element.getHeading());

@@ -340,7 +340,7 @@ function checkCloseness() {
 }
 
 function closenessParagraphs_() {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const paragraphs = documentParagraphs_(body);
   const roles = documentSectionRoles_(paragraphs);
   return paragraphs.filter(function (p, index) {

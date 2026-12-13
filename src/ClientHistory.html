@@ -6,7 +6,7 @@
 
   const ARCHIVE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3H3zM5 10v10h14V10M10 14h4"/></svg>';
 
-  const chatState = { ver: null, archived: 0, checkedAt: 0, request: 0, archiveOpen: false, archive: null, archiveLoading: false, pending: {}, pendingArchived: {}, deleted: new Set(), failShown: false, corruptShown: false, savingSettings: false };
+  const chatState = { ver: null, archived: 0, checkedAt: 0, request: 0, archiveOpen: false, archive: null, archiveLoading: false, pending: {}, pendingArchived: {}, deleted: new Set(), failShown: false, corruptShown: false, savingSettings: false, docOff: false };
 
   let clearHistoryArmed = null;
 
@@ -31,6 +31,7 @@
 
   function applyHistory(result) {
     if (chatState.ver !== null && result.ver < chatState.ver) return;
+    chatState.docOff = !!result.off;
     setArchived(result.archived);
     if (result.corrupt && !chatState.corruptShown) {
       chatState.corruptShown = true;
@@ -305,6 +306,7 @@
 
   function historyNote() {
     if (!settings || settings.chatHistory === false) return t('history.note.off');
+    if (chatState.docOff) return t('history.note.noDoc');
     return t(settings.chatArchive === false ? 'history.note.noArchive' : 'history.note.archive');
   }
 

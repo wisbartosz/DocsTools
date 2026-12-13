@@ -9,6 +9,7 @@
     }
     if (settings.aiNoticeAccepted) return Promise.resolve(true);
     if (pendingNotice) return pendingNotice;
+    const wasThesis = thesisOn();
     pendingNotice = new Promise(resolve => {
       $('notice-thesis').checked = settings.aiThesis !== false;
       $('ai-notice').classList.remove('hidden');
@@ -19,7 +20,7 @@
         $('ai-notice').classList.add('hidden');
         try {
           settings = await call('saveAiSettings', false, $('notice-thesis').checked);
-          aiSettingsChanged(true);
+          aiSettingsChanged(true, wasThesis);
           showMessage(t('ai.declined'), 'ok');
         } catch (e) {
           showMessage(errorText(e), 'error');
@@ -30,7 +31,7 @@
         $('ai-notice').classList.add('hidden');
         try {
           settings = await call('acceptAiNotice', $('notice-thesis').checked);
-          aiSettingsChanged(true);
+          aiSettingsChanged(true, wasThesis);
           resolve(true);
         } catch (e) {
           showMessage(errorText(e), 'error');

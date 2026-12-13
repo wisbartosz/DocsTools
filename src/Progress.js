@@ -203,7 +203,7 @@ function progressReadJson_(props, key) {
 }
 
 function progressItems_() {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const paragraphs = documentParagraphs_(body, { skipTables: true });
   const items = paragraphs.map(function (p) {
     const level = headingLevel_(p.heading);

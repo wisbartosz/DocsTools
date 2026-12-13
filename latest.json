@@ -1,8 +1,8 @@
 {
-  "version": "1.2.0",
-  "tag": "v1.2.0",
+  "version": "1.2.1",
+  "tag": "v1.2.1",
   "notes": {
-    "pl": "Wersja 1.2: rozmowy z Asystentem są zapamiętywane dla każdej pracy – wracają po ponownym otwarciu dokumentu i są te same w panelu i w dużym oknie. Starsze trafiają do archiwum na Twoim Dysku.",
-    "en": "Version 1.2: Assistant conversations are remembered for each thesis – they come back when you reopen the document and are the same in the sidebar and the big window. Older ones go to an archive on your Drive."
+    "pl": "Poprawka 1.2.1: Przybornik działa w dokumentach z nowymi podpisami Dokumentów Google (Wstaw → Elementy strony → Podpis w tekście). Google nie udostępnia jeszcze dodatkom takich dokumentów, więc sprawdzanie pracy pokazuje jasny komunikat z instrukcją, a Źródła i Asystent działają dalej.",
+    "en": "Fix 1.2.1: the toolkit works in documents with the new Google Docs captions (Insert → Page elements). Google does not yet give add-ons access to such documents, so checking the thesis shows a clear message with instructions, while Sources and the Assistant keep working."
   }
 }

@@ -105,7 +105,7 @@ function abbreviationListed_(abbr, listed) {
 }
 
 function abbreviationContext_() {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const paragraphs = documentParagraphs_(body);
   paragraphs.forEach(function (p) {
     const level = headingLevel_(p.heading);

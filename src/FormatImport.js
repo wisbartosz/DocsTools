@@ -129,7 +129,7 @@ const FORMAT_IMPORT_SCHEMA = (function () {
 
 function importFormatRules() {
   requireAi_();
-  const sources = getReadySources_();
+  const sources = getReadySources_(true);
   if (!sources.length) throw userError_('format.err.noSourcesForRules');
   const blocks = [];
   let total = 0;

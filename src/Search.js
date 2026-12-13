@@ -28,7 +28,10 @@ function searchSources(query, sourceIds, sourceNames, save) {
   const terms = parseSearchQuery_(query);
   if (!terms.length) throw userError_('search.err.empty');
   const index = readSourceIndex_(false);
+  const ready = {};
+  currentSourceFiles_(true).forEach(function (file) { ready[file.getId()] = true; });
   const sources = (sourceIds || [])
+    .filter(function (id) { return ready[id]; })
     .map(function (id) { return { id: id, entry: index.data[id] }; })
     .filter(function (s) {
       return s.entry && s.entry.status === 'ok' && s.entry.textFileId && s.entry.pipeline === TEXT_PIPELINE_VERSION;
@@ -130,7 +133,7 @@ function searchWords_(text) {
 function parseSearchQuery_(query) {
   const text = String(query || '').slice(0, SEARCH_MAX_QUERY_CHARS);
   const terms = [];
-  const rest = text.replace(/"([^"]*)"|„([^”“"]*)[”“"]|“([^”]*)”/g, function (match, a, b, c) {
+  const rest = text.replace(/"([^"]*)"|\u201e([^\u201d\u201c"]*)[\u201d\u201c"]|\u201c([^\u201d]*)\u201d/g, function (match, a, b, c) {
     const words = searchWords_(a || b || c || '');
     if (words.length) terms.push({ phrase: words });
     return ' ';

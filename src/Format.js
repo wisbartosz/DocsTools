@@ -94,7 +94,7 @@ function checkFormatting() {
 function showFormatIssue(ref) {
   const found = resolveElementPath_(ref.location);
   if (!found || found.isText) throw userError_('format.err.changed');
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   selectRange_(doc, function () { return doc.newRange().addElement(found.element); });
 }
 
@@ -296,7 +296,7 @@ function keepStyleValue_(element, attr, value) {
 }
 
 function formatContext_() {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const styles = {};
   ['NORMAL', 'HEADING1', 'HEADING2'].forEach(function (name) {
     styles[name] = body.getHeadingAttributes(DocumentApp.ParagraphHeading[name]) || {};

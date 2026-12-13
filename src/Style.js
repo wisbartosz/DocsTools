@@ -215,7 +215,7 @@ function styleSnippet_(text, start, end) {
 }
 
 function styleContext_() {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const paragraphs = documentParagraphs_(body, { skipTables: true });
   paragraphs.forEach(function (p) {
     const level = headingLevel_(p.heading);
@@ -271,7 +271,7 @@ function showStyleIssue(ref) {
     if (first >= 0 && text.indexOf(ref.context, first + 1) < 0) start = first + ref.offset;
   }
   if (start < 0) throw userError_('format.err.changed');
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   selectRange_(doc, function () { return doc.newRange().addElement(resolved.element.editAsText(), start, start + ref.fingerprint.length - 1); });
 }
 

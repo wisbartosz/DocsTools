@@ -129,7 +129,7 @@ function checkTypography() {
 
 function showTypographyIssue(ref) {
   const found = locateTypographyIssue_(ref);
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   selectRange_(doc, function () { return doc.newRange().addElement(found.entry.text, found.issue.start, found.issue.end - 1); });
 }
 
@@ -191,7 +191,7 @@ function countByKind_(issues) {
 }
 
 function typographyTexts_() {
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   const body = doc.getBody();
   const bodyTexts = [];
   collectTexts_(body, { footnote: -1, path: [] }, bodyTexts);

@@ -85,19 +85,21 @@
     renderAttachButton();
   }
 
-  function aiSettingsChanged(wasOn) {
+  function aiSettingsChanged(wasOn, wasThesis) {
     renderSettings();
+    if (assistantLoaded && settings.sourceFolderName && thesisOn() !== wasThesis) loadAssistant().catch(e => showMessage(errorText(e), 'error'));
     if (aim) checkAim().catch(e => showMessage(errorText(e), 'error'));
     if (aiOn() && !wasOn) loadModels();
   }
 
   async function saveAiSettings() {
     const wasOn = aiOn();
+    const wasThesis = thesisOn();
     $('ai-enabled-toggle').disabled = true;
     $('ai-thesis-toggle').disabled = true;
     try {
       settings = await call('saveAiSettings', $('ai-enabled-toggle').checked, $('ai-thesis-toggle').checked);
-      aiSettingsChanged(wasOn);
+      aiSettingsChanged(wasOn, wasThesis);
     } catch (e) {
       showMessage(errorText(e), 'error');
     } finally {

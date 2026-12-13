@@ -310,7 +310,15 @@
     await loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
   }).then(() => {
     if (!settings) return;
-    loadProgress();
+    call('getDocumentNotice')
+      .then(notice => {
+        if (notice) showMessage(notice, 'warn');
+        else loadProgress();
+      })
+      .catch(e => {
+        console.warn(e);
+        loadProgress();
+      });
     return Promise.all([loadSources(), loadModels(), loadAssistant()]).catch(e => showMessage(errorText(e), 'error'));
   });
 

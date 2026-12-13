@@ -193,7 +193,7 @@ function hasImage_(element) {
 }
 
 function figuresContext_() {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const blocks = figureBlocks_(body);
   const isEmpty = function (block) { return block.type === 'paragraph' && !block.image && !block.text.trim(); };
   const neighbour = function (from, step) {
@@ -679,7 +679,7 @@ function renumberInput_(ctx) {
       }
     }
   });
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const blockAt = {};
   ctx.blocks.forEach(function (block) { blockAt[block.index] = block; });
   const anchorBlock = function (footnote) {
@@ -687,7 +687,7 @@ function renumberInput_(ctx) {
     while (node && node.getParent() && node.getParent().getType() !== DocumentApp.ElementType.BODY_SECTION) node = node.getParent();
     return node && node.getParent() ? blockAt[body.getChildIndex(node)] : null;
   };
-  DocumentApp.getActiveDocument().getFootnotes().forEach(function (footnote, f) {
+  activeDoc_().getFootnotes().forEach(function (footnote, f) {
     const anchor = anchorBlock(footnote);
     if (!anchor || anchor.inAppendix) return;
     const contents = footnote.getFootnoteContents();
@@ -820,7 +820,7 @@ function figureListBookmarkAt_(doc, c) {
 }
 
 function insertFigureList(options, settings) {
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   const body = doc.getBody();
   const ctx = figuresContext_();
   if (!ctx.captions.length) throw userError_('err.figListEmpty');
@@ -946,7 +946,7 @@ function moveCaptionAbove_(body, object) {
 }
 
 function moveFigureCaption(options, ref) {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const ctx = figuresContext_();
   const object = captionBelowObjects_(ctx).filter(function (o) {
     return o.captionBelow.block.index === ref.location.path[0] && o.captionBelow.block.text.trim().slice(0, FINGERPRINT_CHARS) === ref.fingerprint;
@@ -958,7 +958,7 @@ function moveFigureCaption(options, ref) {
 }
 
 function moveAllFigureCaptions(options) {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const objects = captionBelowObjects_(figuresContext_());
   objects.slice().sort(function (a, b) { return b.first.index - a.first.index; }).forEach(function (object) { moveCaptionAbove_(body, object); });
   return { result: checkFigures(options), moved: objects.length };

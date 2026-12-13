@@ -93,7 +93,7 @@ function resolveLocation_(location) {
 }
 
 function resolveElementPath_(location) {
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   let container;
   if (location.footnote >= 0) {
     const footnote = doc.getFootnotes()[location.footnote];
@@ -189,7 +189,7 @@ function cursorAtDocumentStart_(doc) {
 
 function keepCursorAt_(element, offset) {
   try {
-    const doc = DocumentApp.getActiveDocument();
+    const doc = activeDoc_();
     if (!cursorAtDocumentStart_(doc)) return;
     const text = element.editAsText ? element.editAsText() : element;
     const length = text.getText().length;
@@ -198,4 +198,85 @@ function keepCursorAt_(element, offset) {
   } catch (e) {
     console.warn('Nie udalo sie ustawic kursora przy poprawce: ' + e.message);
   }
+}
+
+const ACTIVE_DOC_PROP = 'activeDoc';
+const DOC_UNSUPPORTED_CHAR = '\uE907';
+
+let activeDocRemembered_ = false;
+
+function activeDoc_() {
+  const doc = activeDocOrNull_();
+  if (doc) return doc;
+  throw docUnavailableError_();
+}
+
+function activeDocId_(required) {
+  const doc = activeDocOrNull_();
+  if (doc) return doc.getId();
+  const saved = savedDocId_();
+  if (saved || !required) return saved;
+  throw docUnavailableError_();
+}
+
+function getDocumentNotice() {
+  return activeDocOrNull_() ? null : docUnavailableError_().message;
+}
+
+function activeDocOrNull_() {
+  let doc;
+  try {
+    doc = DocumentApp.getActiveDocument();
+  } catch (e) {
+    if (!docAccessFailure_(e)) throw e;
+    console.warn('DocumentApp nie otwiera dokumentu: ' + e.message);
+    return null;
+  }
+  rememberActiveDoc_(doc);
+  return doc;
+}
+
+function docAccessFailure_(error) {
+  const text = String(error && error.message || error);
+  return /getActiveDocument/.test(text) && /DocumentApp/.test(text)
+    && !/DocumentApp\.getActiveDocument|googleapis\.com\/auth/.test(text);
+}
+
+function rememberActiveDoc_(doc) {
+  if (activeDocRemembered_) return;
+  activeDocRemembered_ = true;
+  const value = ScriptApp.getScriptId() + '|' + doc.getId();
+  const props = docProps_();
+  if (props.getProperty(ACTIVE_DOC_PROP) !== value) props.setProperty(ACTIVE_DOC_PROP, value);
+}
+
+function savedDocId_() {
+  const saved = (docProps_().getProperty(ACTIVE_DOC_PROP) || '').split('|');
+  return saved.length === 2 && saved[1] && saved[0] === ScriptApp.getScriptId() ? saved[1] : null;
+}
+
+function docUnavailableError_() {
+  const count = docUnsupportedCount_();
+  return count ? userError_('doc.err.captions', { count: count }) : userError_('doc.err.unsupported');
+}
+
+function docUnsupportedCount_() {
+  const docId = savedDocId_();
+  if (!docId || typeof Docs === 'undefined') return 0;
+  try {
+    return unsupportedCount_(Docs.Documents.get(docId, { includeTabsContent: true }));
+  } catch (e) {
+    console.warn('Nie policzono elementow nieobslugiwanych przez DocumentApp: ' + e.message);
+    return 0;
+  }
+}
+
+function unsupportedCount_(node) {
+  if (!node || typeof node !== 'object') return 0;
+  let count = 0;
+  if (node.textRun && typeof node.textRun.content === 'string') count += node.textRun.content.split(DOC_UNSUPPORTED_CHAR).length - 1;
+  Object.keys(node).forEach(function (key) {
+    if (key !== 'textRun') count += unsupportedCount_(node[key]);
+  });
+  return count;
 }

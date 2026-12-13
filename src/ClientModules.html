@@ -1044,6 +1044,11 @@
     const started = Date.now();
     button.classList.add('loading');
     try {
+      const notice = await call('getDocumentNotice');
+      if (notice) {
+        showMessage(notice, 'warn');
+        return;
+      }
       await loadCheckRules().catch(e => console.warn(e));
       for (let i = 0; i < CHECK_MODULES.length; i++) {
         const module = CHECK_MODULES[i];

@@ -74,7 +74,7 @@ function getAssistantSources() {
   const excluded = readExcludedSources_();
   return {
     warnChars: ASSISTANT_WARN_CHARS,
-    sources: getReadySources_().map(function (s) {
+    sources: getReadySources_(true).map(function (s) {
       return { id: s.id, name: s.name, chars: s.chars, pages: s.pages, selected: excluded.indexOf(s.id) < 0 };
     }),
   };
@@ -101,7 +101,7 @@ function showAssistantWindow() {
 }
 
 function getSelectedFragment() {
-  const selection = DocumentApp.getActiveDocument().getSelection();
+  const selection = activeDoc_().getSelection();
   const parts = [];
   if (selection) {
     selection.getRangeElements().forEach(function (range) {
@@ -129,7 +129,7 @@ function askAssistant(question, sourceIds, history, fragment, save) {
   else requireAi_();
   const wanted = {};
   (sourceIds || []).forEach(function (id) { wanted[id] = true; });
-  const sources = getReadySources_().filter(function (s) { return wanted[s.id]; });
+  const sources = getReadySources_(true).filter(function (s) { return wanted[s.id]; });
   if (!sources.length) throw userError_('assistant.err.noSources');
   sources.forEach(function (s) { s.text = storeReadText_(s.textFileId); });
 

@@ -624,7 +624,7 @@ function checkBibliography(options) {
 function showBibliographyIssue(ref) {
   const resolved = ref.location ? resolveElementPath_(ref.location) : null;
   if (!resolved || resolved.isText) throw userError_('format.err.changed');
-  const doc = DocumentApp.getActiveDocument();
+  const doc = activeDoc_();
   const text = resolved.element.getText();
   if (ref.start === undefined) {
     if (text.trim().slice(0, FINGERPRINT_CHARS) !== ref.fingerprint) throw userError_('format.err.changed');
@@ -679,7 +679,7 @@ function fixBibliographyKind(kind, options) {
 function sortBibliography(options) {
   const ctx = bibliographyContext_((options || {}).type || savedStructureType_());
   if (!ctx.section || !ctx.sortable) throw userError_('bib.err.cantSort');
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const sorted = ctx.entries.slice().sort(compareEntries_);
   const after = ctx.entries[ctx.entries.length - 1].location.path[0] + 1;
   sorted.forEach(function (entry, i) {
@@ -692,7 +692,7 @@ function sortBibliography(options) {
 }
 
 function bibliographyContext_(type, options) {
-  const body = DocumentApp.getActiveDocument().getBody();
+  const body = activeDoc_().getBody();
   const paragraphs = documentParagraphs_(body);
   const start = sectionBibliographyHeading_(paragraphs, documentSectionRoles_(paragraphs));
   const ctx = { section: start >= 0, entries: [], citations: [], paragraphs: [], discussion: null, sortable: false, stats: { citations: 0, entries: 0, english: 0 } };
