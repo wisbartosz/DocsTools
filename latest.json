@@ -1,8 +1,8 @@
 {
-  "version": "1.2.2",
-  "tag": "v1.2.2",
+  "version": "1.2.3",
+  "tag": "v1.2.3",
   "notes": {
-    "pl": "Poprawka 1.2.2: „Utwórz spis” w module Tabele, ryciny i załączniki nie zostawia już na końcu starej pozycji spisu, gdy spis tabel i rycin jest ostatnią częścią pracy.",
-    "en": "Fix 1.2.2: \"Create the list\" in the Tables, figures and appendices module no longer leaves an old entry at the end when the list of tables and figures is the last part of the thesis."
+    "pl": "Logo i numer wersji w stopce otwierają stronę Przybornika i opis bieżącej wersji na GitHubie.",
+    "en": "The logo and version number in the footer now open the toolkit's GitHub page and the notes for the current version."
   }
 }
