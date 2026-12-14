@@ -1,8 +1,8 @@
 {
-  "version": "1.2.3",
-  "tag": "v1.2.3",
+  "version": "1.2.4",
+  "tag": "v1.2.4",
   "notes": {
-    "pl": "Logo i numer wersji w stopce otwierają stronę Przybornika i opis bieżącej wersji na GitHubie.",
-    "en": "The logo and version number in the footer now open the toolkit's GitHub page and the notes for the current version."
+    "pl": "Po wyłączeniu „Wysyłaj do AI tekst pracy” wcześniejsze tury rozmowy z tekstem pracy nie trafiają już do Gemini.",
+    "en": "After you turn off \"Send thesis text to AI\", earlier conversation turns that contained thesis text are no longer sent to Gemini."
   }
 }
