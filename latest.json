@@ -1,8 +1,8 @@
 {
-  "version": "1.2.8",
-  "tag": "v1.2.8",
+  "version": "1.2.9",
+  "tag": "v1.2.9",
   "notes": {
-    "pl": "Nowy przycisk „Wstaw podpis” wstawia przy kursorze „Rycina N” albo „Tabela N” z kolejnym numerem, zamiast natywnego podpisu Google, który blokuje Przybornik.",
-    "en": "A new \"Insert caption\" button adds \"Figure N\" or \"Table N\" with the next number at the cursor, replacing Google's native caption, which blocks the toolkit."
+    "pl": "Przybornik szybciej startuje: moduły można kliknąć od razu, a karta Postępu, Źródła i Asystent pojawiają się wcześniej.",
+    "en": "The toolkit starts faster: modules can be clicked right away, and the Progress card, Sources and the Assistant show up sooner."
   }
 }
