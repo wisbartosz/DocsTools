@@ -114,7 +114,7 @@ function maskErrorText_(text) {
 function stackFrames_(stack) {
   const frames = [];
   String(stack || '').split('\n').forEach(line => {
-    const match = /^\s*at (?:(.+?) \()?([A-Za-z][\w-]{0,40}):(\d+)(?::\d+)?\)?\s*$/.exec(line);
+    const match = /^\s*at (?:(.+?)\s*\()?([A-Za-z][\w-]{0,40}):(\d+)(?::\d+)?\)?\s*$/.exec(line);
     if (match && match[1] !== 'userError_' && frames.length < ERROR_STACK_FRAMES) frames.push(match[2] + ':' + match[3]);
   });
   return frames;
