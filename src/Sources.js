@@ -1,7 +1,7 @@
 const SOURCE_INDEX_NAME = 'index.json';
 const GOOGLE_DOC_MIME = 'application/vnd.google-apps.document';
 const SOURCE_LIST_CACHE_PREFIX = 'sourceList:';
-const SOURCE_LIST_CACHE_SECONDS = 60 * 60;
+const SOURCE_LIST_CACHE_SECONDS = 10 * 60;
 
 const SOURCE_TYPES = {
   'application/vnd.google-apps.document': { label: 'type.gdoc', read: 'export' },
