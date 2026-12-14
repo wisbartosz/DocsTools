@@ -844,7 +844,7 @@ function insertFigureList(options, settings) {
   if (ctx.lists.length) {
     ctx.lists.slice(1).reverse().forEach(function (list) {
       clearFigureList_(body, list.block.index + 1);
-      if (list.block.index < body.getNumChildren() - 1) list.block.element.removeFromParent();
+      removeKeepingLast_(body, list.block.element);
     });
     insertAt = ctx.lists[0].block.index + 1;
     clearFigureList_(body, insertAt);
@@ -913,8 +913,13 @@ function plainEmptyParagraph_(element) {
   return !(typeof element.getPositionedImages === 'function' && element.getPositionedImages().length);
 }
 
+function removeKeepingLast_(body, element) {
+  if (body.getChildIndex(element) === body.getNumChildren() - 1) body.appendParagraph('').setHeading(DocumentApp.ParagraphHeading.NORMAL);
+  element.removeFromParent();
+}
+
 function clearFigureList_(body, from) {
-  while (from < body.getNumChildren() - 1) {
+  while (from < body.getNumChildren()) {
     const child = castElement_(body.getChild(from));
     if (!child || child.isText || child.type === 'TABLE' || headingLevel_(String(child.element.getHeading()))) return;
     const text = child.element.getText();
@@ -922,7 +927,8 @@ function clearFigureList_(body, from) {
       !child.element.findElement(DocumentApp.ElementType.INLINE_IMAGE) && !child.element.findElement(DocumentApp.ElementType.PAGE_BREAK) &&
       !child.element.findElement(DocumentApp.ElementType.FOOTNOTE);
     if (!entry && !plainEmptyParagraph_(child.element)) return;
-    child.element.removeFromParent();
+    if (!entry && from === body.getNumChildren() - 1) return;
+    removeKeepingLast_(body, child.element);
   }
 }
 
