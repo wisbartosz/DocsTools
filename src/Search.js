@@ -29,10 +29,10 @@ function searchSources(query, sourceIds, sourceNames, save) {
   if (!terms.length) throw userError_('search.err.empty');
   const index = readSourceIndex_(false);
   const ready = {};
-  currentSourceFiles_(true).forEach(function (file) { ready[file.getId()] = true; });
+  currentSourceFiles_(true).forEach(function (file) { ready[file.getId()] = file.getMimeType(); });
   const sources = (sourceIds || [])
     .filter(function (id) { return ready[id]; })
-    .map(function (id) { return { id: id, entry: index.data[id] }; })
+    .map(function (id) { return { id: id, entry: index.data[id], doc: ready[id] === GOOGLE_DOC_MIME }; })
     .filter(function (s) {
       return s.entry && s.entry.status === 'ok' && s.entry.textFileId && s.entry.pipeline === TEXT_PIPELINE_VERSION;
     });
@@ -48,7 +48,8 @@ function searchSources(query, sourceIds, sourceNames, save) {
     files.push({ sourceId: s.id, name: name, count: hits.length, hits: hits.slice(0, SEARCH_FILE_HITS) });
   });
   files.sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
-  return chatAttach_({ total: total, searched: sources.length, files: files, context: searchContext_(query, total, sources.length, files) }, save, 'search');
+  const thesis = thesisSourceRisk_(sources.filter(function (s) { return files.some(function (f) { return f.sourceId === s.id; }); }));
+  return chatAttach_({ total: total, searched: sources.length, files: files, context: searchContext_(query, total, sources.length, files) }, save, 'search', thesis);
 }
 
 function searchContext_(query, total, searched, files) {

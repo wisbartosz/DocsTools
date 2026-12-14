@@ -132,6 +132,7 @@ function askAssistant(question, sourceIds, history, fragment, save) {
   const sources = getReadySources_(true).filter(function (s) { return wanted[s.id]; });
   if (!sources.length) throw userError_('assistant.err.noSources');
   sources.forEach(function (s) { s.text = storeReadText_(s.textFileId); });
+  const thesis = !!piece || thesisSourceRisk_(sources);
 
   const total = sources.reduce(function (sum, s) { return sum + s.text.length; }, 0);
   const excerpts = total > ASSISTANT_FULL_TEXT_CHARS
@@ -158,7 +159,7 @@ function askAssistant(question, sourceIds, history, fragment, save) {
     parsed = JSON.parse(result.text);
   } catch (e) {
     console.warn('Odpowiedź asystenta nie jest poprawnym JSON: ' + e.message);
-    return chatAttach_({ model: result.model, fallback: result.fallback, excerpts: !!excerpts, raw: result.text }, save, 'sources');
+    return chatAttach_({ model: result.model, fallback: result.fallback, excerpts: !!excerpts, raw: result.text }, save, 'sources', thesis);
   }
   return chatAttach_({
     model: result.model,
@@ -167,11 +168,13 @@ function askAssistant(question, sourceIds, history, fragment, save) {
     found: parsed.found !== false,
     answer: String(parsed.answer || ''),
     citations: (parsed.citations || []).map(function (c) { return resolveCitation_(c, sources); }),
-  }, save, 'sources');
+  }, save, 'sources', thesis);
 }
 
 function buildHistoryBlock_(history) {
-  const complete = (history || []).filter(function (turn) { return turn && turn.question && turn.answer; });
+  const complete = (history || []).filter(function (turn) {
+    return turn && turn.question && turn.answer && !(turn.thesis && !aiThesisSetting_());
+  });
   const turns = complete.slice(-ASSISTANT_HISTORY_TURNS);
   const search = complete.filter(function (turn) { return turn.query; }).pop();
   if (search && turns.indexOf(search) < 0) turns.unshift(search);

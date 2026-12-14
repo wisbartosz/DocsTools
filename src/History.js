@@ -137,13 +137,14 @@ function chatSummary_(state, extra) {
   return Object.assign({ ver: state.meta.ver, archived: state.meta.archived || 0 }, extra || {});
 }
 
-function chatCleanTurn_(save, mode, result) {
+function chatCleanTurn_(save, mode, result, thesis) {
   const label = String(save.label || '').slice(0, CHAT_MAX_LABEL_CHARS);
   const fragment = String(save.fragment || '').slice(0, ASSISTANT_MAX_FRAGMENT_CHARS);
   const names = Array.isArray(save.sourceNames)
     ? save.sourceNames.slice(0, CHAT_MAX_SOURCE_NAMES).map(function (name) { return String(name).slice(0, 300); })
     : null;
   const turn = { id: chatId_(save.turnId), at: Date.now(), mode: mode, label: label, fragment: fragment, sourceNames: names, result: chatCleanResult_(mode, result) };
+  if (thesis) turn.thesis = true;
   if (mode === 'search') turn.skipped = Math.max(0, Number(save.skipped) || 0);
   return turn;
 }
@@ -195,9 +196,9 @@ function chatId_(value) {
   return id;
 }
 
-function chatAttach_(result, save, mode) {
+function chatAttach_(result, save, mode, thesis) {
   if (!save) return result;
-  const turn = chatCleanTurn_(save, mode, result);
+  const turn = chatCleanTurn_(save, mode, result, thesis);
   result.turn = turn;
   if (save.off || !chatHistoryOn_()) {
     result.history = { saved: false, off: true };
@@ -349,7 +350,7 @@ function chatCleanThread_(thread) {
     updated: Number(thread.updated) || Date.now(),
     turns: thread.turns.map(function (turn) {
       if (!turn || CHAT_MODES.indexOf(turn.mode) < 0 || !turn.result) throw new Error('Bad chat turn');
-      const clean = chatCleanTurn_({ turnId: turn.id, label: turn.label, fragment: turn.fragment, sourceNames: turn.sourceNames, skipped: turn.skipped }, turn.mode, turn.result);
+      const clean = chatCleanTurn_({ turnId: turn.id, label: turn.label, fragment: turn.fragment, sourceNames: turn.sourceNames, skipped: turn.skipped }, turn.mode, turn.result, turn.thesis === true);
       clean.at = Number(turn.at) || clean.at;
       return chatStoredTurn_(clean);
     }),

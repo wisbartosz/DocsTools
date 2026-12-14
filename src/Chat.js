@@ -16,13 +16,14 @@ const CHAT_SYSTEM_PROMPT = [
 function askGemini(question, history, fragment, save) {
   const text = String(question || '').replace(/<<<|>>>/g, ' ').trim().slice(0, CHAT_MAX_QUESTION_CHARS);
   if (!text) throw userError_('gemini.err.empty');
-  if (String(fragment || '').trim()) requireThesisAi_();
+  const thesis = !!String(fragment || '').trim();
+  if (thesis) requireThesisAi_();
   const result = geminiGenerate_({
     systemInstruction: { parts: [{ text: CHAT_SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: chatParts_(text, history, fragment) }],
     generationConfig: { temperature: 0.7 },
   }, { feature: 'chat', thinking: 'LOW', primaryAttempts: 1 });
-  return chatAttach_({ answer: String(result.text || '').trim(), model: result.model, fallback: result.fallback }, save, 'gemini');
+  return chatAttach_({ answer: String(result.text || '').trim(), model: result.model, fallback: result.fallback }, save, 'gemini', thesis);
 }
 
 function chatParts_(question, history, fragment) {

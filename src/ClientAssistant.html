@@ -82,11 +82,14 @@
 
   function threadHistory(thread) {
     if (!thread) return [];
-    const turns = thread.turns.map(turnContext);
+    const thesis = thesisOn();
+    const turns = thread.turns
+      .map(record => Object.assign(turnContext(record), { thesis: !!(record.thesis || record.fragment) }))
+      .filter(turn => thesis || !turn.thesis);
     const lastSearch = turns.filter(turn => turn.query).pop();
     return turns
       .filter(turn => !turn.query || turn === lastSearch)
-      .map(turn => ({ question: turn.question, answer: turn.answer, query: turn.query || null, chat: turn.chat || null }));
+      .map(turn => ({ question: turn.question, answer: turn.answer, query: turn.query || null, chat: turn.chat || null, thesis: turn.thesis }));
   }
 
   function turnContext(record) {

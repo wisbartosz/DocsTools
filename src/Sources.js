@@ -83,6 +83,7 @@ function getReadySources_(forAi) {
         pages: entry.pages || null,
         chars: entry.chars || 0,
         textFileId: entry.textFileId,
+        doc: file.getMimeType() === GOOGLE_DOC_MIME,
       };
     })
     .filter(Boolean);
@@ -102,6 +103,10 @@ function currentSourceFiles_(forAi) {
   const activeDocId = activeDocId_();
   if (activeDocId) return files.filter(function (file) { return file.getId() !== activeDocId; });
   return !forAi || aiThesisSetting_() ? files : files.filter(function (file) { return file.getMimeType() !== GOOGLE_DOC_MIME; });
+}
+
+function thesisSourceRisk_(sources) {
+  return sources.some(function (s) { return s.doc; }) && !activeDocId_();
 }
 
 function collectFiles_(folder, out) {
