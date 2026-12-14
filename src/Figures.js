@@ -1,6 +1,8 @@
 const FIG_LABELS = '(tabela|tab\\.|table|rycina|ryc\\.|rysunek|rys\\.|wykres|fotografia|fot\\.|zdj.cie|schemat|diagram|figure|fig\\.|chart)';
 const FIG_NUMBER = '(\\d{1,3}(?:\\.\\d{1,3})?)';
 const FIG_CAPTION = new RegExp('^\\s*' + FIG_LABELS + '\\s*(?:nr\\.?\\s*)?' + FIG_NUMBER + '(?![\\d.]*\\d)(\\s*[.:\\u2013\\u2014-]\\s*|\\s+)(.*)$', 'iu');
+const FIG_CAPTION_LOOSE = new RegExp('^\\s*' + FIG_LABELS + '\\s*(?:nr\\.?\\s*)?' + FIG_NUMBER + '(?![\\d.]*\\d)(?:(\\s*[.:\\u2013\\u2014-]\\s*|\\s+)(.*))?$', 'iu');
+const FIG_LABEL_ONLY = new RegExp('^\\s*' + FIG_LABELS + '(?!\\p{L})(?:(?<=\\.)|\\s*[.:\\u2013\\u2014-]|\\s*$)(?!\\s*(?:nr\\.?\\s*)?\\d)', 'iu');
 const FIG_TABLE_LABEL = /^(tabela|tab\.|table)$/i;
 const FIG_SOURCE = /^\s*(.r.d.[oa](?:\s+\p{L}+)?\s*[:–—-]|sources?\s*:|opracowanie\s+w.asne|opracowan\S*\s+(w.asne\s+)?na\s+podstawie|opracowano\s+na\s+podstawie)/iu;
 const FIG_SOURCE_KEYWORD = /(.r.d.[oa](?:\s+\p{L}+)?\s*[:–—-]|sources?\s*:|opracowanie\s+w.asne|opracowano\s+na\s+podstawie)/iu;
@@ -21,23 +23,25 @@ const FIG_KINDS = ['noCaption', 'captionBelow', 'noSource', 'sourceDate', 'sourc
 const FIG_INFO_KINDS = { labels: true, noRef: true, refAfter: true };
 const FIG_MAX_GAP = 2;
 
-function parseCaption_(text) {
-  const match = FIG_CAPTION.exec(String(text || ''));
+function parseCaption_(text, loose) {
+  const match = (loose ? FIG_CAPTION_LOOSE : FIG_CAPTION).exec(String(text || ''));
   if (!match) return null;
   const label = match[1];
-  const title = match[4].trim();
-  const separator = match[3].trim();
+  const rawSeparator = match[3] || '';
+  const rawTitle = match[4] || '';
+  const title = rawTitle.trim();
+  const separator = rawSeparator.trim();
   const upper = /^[\p{Lu}„"]/u.test(title);
   const digits = /[.:]/.test(separator) && /^\d/.test(title) && !/^\d+\s*[-–,]/.test(title);
   const mixed = separator && !/^[-–—]$/.test(separator) && /^\p{Ll}+\p{Lu}/u.test(title);
-  if (!upper && !digits && !mixed) return null;
+  if (!loose && !upper && !digits && !mixed) return null;
   const number = match[2];
   return {
     kind: FIG_TABLE_LABEL.test(label) ? 'table' : 'figure',
     label: label,
     labelKey: figureLabelKey_(label),
     number: number,
-    numberAt: match[0].length - (match[2].length + match[3].length + match[4].length),
+    numberAt: match[0].length - (match[2].length + rawSeparator.length + rawTitle.length),
     title: title,
     sourceInline: FIG_SOURCE_KEYWORD.test(title) || FIG_SOURCE_CITATION.test(title),
   };
@@ -238,6 +242,13 @@ function figuresContext_() {
       object.caption = { block: block, parsed: ownCaption };
     } else if (free(below) && below.type === 'paragraph' && parseCaption_(below.text) && !startsObject_(neighbour(blocks.indexOf(below), 1))) {
       object.captionBelow = { block: below, parsed: parseCaption_(below.text) };
+    } else if (free(above) && above.type === 'paragraph' && !above.image && parseCaption_(above.text, true)) {
+      object.caption = { block: above, parsed: parseCaption_(above.text, true) };
+    } else if (free(below) && below.type === 'paragraph' && !below.image && parseCaption_(below.text, true) && !startsObject_(neighbour(blocks.indexOf(below), 1))) {
+      object.captionBelow = { block: below, parsed: parseCaption_(below.text, true) };
+    } else {
+      const near = [above, below].filter(function (b) { return free(b) && b.type === 'paragraph' && !b.image && !headingLevel_(b.heading) && FIG_LABEL_ONLY.test(b.text); })[0];
+      if (near) object.nearMiss = FIG_LABEL_ONLY.exec(near.text)[1];
     }
     const sourceBlock = object.captionBelow ? neighbour(blocks.indexOf(object.captionBelow.block), 1) : below;
     if (free(sourceBlock) && sourceBlock.type === 'paragraph' && isSourceLine_(sourceBlock.text)) {
@@ -274,7 +285,7 @@ function figuresContext_() {
       }
     }
     if (list && !level) {
-      const parsed = parseCaption_(text);
+      const parsed = parseCaption_(text, true);
       if (parsed) list.entries.push({ block: block, parsed: parsed });
       return;
     }
@@ -349,7 +360,10 @@ function checkFigures(options) {
 
   let entries = null;
   ctx.objects.forEach(function (object) {
-    if (!object.caption && !object.captionBelow) add('noCaption', blockItem(object.first, objectLabel(object), t_('fig.noCaption.detail')));
+    if (!object.caption && !object.captionBelow) {
+      const detail = object.nearMiss ? t_('fig.noCaption.noNumber', { label: object.nearMiss }) : t_('fig.noCaption.detail');
+      add('noCaption', blockItem(object.first, objectLabel(object), detail));
+    }
     if (object.captionBelow) {
       const item = blockItem(object.captionBelow.block, objectLabel(object), t_('fig.captionBelow.detail'));
       item.fixable = object.captionBelow.block.type === 'paragraph';
@@ -771,7 +785,7 @@ function figureListEntries_(captions) {
     .concat(captions.filter(function (c) { return c.kind !== 'table'; }));
   return ordered.map(function (c) {
     const title = String(c.title || '').replace(/\s+/g, ' ').trim();
-    return { id: c.id, text: c.label + ' ' + c.number + '. ' + title, page: c.page || null };
+    return { id: c.id, text: c.label + ' ' + c.number + '.' + (title ? ' ' + title : ''), page: c.page || null };
   });
 }
 
@@ -923,7 +937,7 @@ function clearFigureList_(body, from) {
     const child = castElement_(body.getChild(from));
     if (!child || child.isText || child.type === 'TABLE' || headingLevel_(String(child.element.getHeading()))) return;
     const text = child.element.getText();
-    const entry = text.trim() && parseCaption_(text.trim()) && !(typeof child.element.getPositionedImages === 'function' && child.element.getPositionedImages().length) &&
+    const entry = text.trim() && parseCaption_(text.trim(), true) && !(typeof child.element.getPositionedImages === 'function' && child.element.getPositionedImages().length) &&
       !child.element.findElement(DocumentApp.ElementType.INLINE_IMAGE) && !child.element.findElement(DocumentApp.ElementType.PAGE_BREAK) &&
       !child.element.findElement(DocumentApp.ElementType.FOOTNOTE);
     if (!entry && !plainEmptyParagraph_(child.element)) return;
