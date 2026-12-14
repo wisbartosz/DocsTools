@@ -30,9 +30,36 @@
 
   function call(fn, ...args) {
     const send = () => new Promise((resolve, reject) => {
-      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(e => {
+        logServerError(fn, e);
+        reject(e);
+      })[fn](...args);
     });
     return fn === 'updateIgnoredIssues' ? send() : ignoreQueue.then(send);
+  }
+
+  let errorLogPending = [];
+
+  let errorLogSending = null;
+
+  function logServerError(fn, e) {
+    errorLogPending.push({
+      fn: fn,
+      message: e && e.message ? String(e.message) : String(e),
+      stack: e && e.stack ? String(e.stack) : '',
+    });
+    if (!errorLogSending) errorLogSending = flushErrorLog();
+  }
+
+  function flushErrorLog() {
+    const batch = errorLogPending;
+    errorLogPending = [];
+    return new Promise(resolve => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(resolve).recordErrors(batch);
+    }).then(() => {
+      if (errorLogPending.length) return flushErrorLog();
+      errorLogSending = null;
+    });
   }
 
   let lastError = '';

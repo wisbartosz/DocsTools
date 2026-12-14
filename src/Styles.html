@@ -185,6 +185,9 @@
     resize: vertical;
   }
   #tab-feedback textarea { margin-top: 8px; }
+  .feedback-errors { margin-top: 10px; }
+  .feedback-errors-text { margin: 6px 0 0; padding: 6px 8px; max-height: 140px; overflow: auto; font-size: 11px; white-space: pre-wrap; word-break: break-word; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-s); }
+  .feedback-errors:has(#feedback-errors-include:not(:checked)) .feedback-errors-text { opacity: 0.5; }
   .typo-group { border: 1px solid var(--border); border-radius: var(--radius-m); padding: 4px 12px; margin: 10px 0; }
   .typo-group > summary { color: var(--text); font-weight: 500; }
   .typo-group .typo-desc { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }

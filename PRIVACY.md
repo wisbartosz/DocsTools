@@ -47,7 +47,10 @@ Google.
 - Do autora trafia tylko to, co sam wyślesz przez „Napisz do autora”: treść wiadomości,
   adres e-mail (jeśli go podasz) oraz informacje techniczne: wersja Przybornika, język,
   ustawienia regionalne konta, widok (panel boczny albo okno), wybrany model, przeglądarka, ostatni komunikat błędu i to, czy klucz API oraz folder
-  źródeł są ustawione. Treść pracy, źródła i klucz API nie są wysyłane. Wiadomość
+  źródeł są ustawione. Jeśli zostawisz zaznaczone „Dołącz ostatnie błędy Przybornika”, dochodzi lista
+  do 20 ostatnich błędów pokazana przed wysłaniem: czas, nazwa funkcji, komunikat skrócony do 200 znaków
+  (z ukrytymi długimi identyfikatorami, adresami i e-mailami) i miejsce w kodzie. Tę listę Przybornik
+  trzyma najwyżej 6 godzin w pamięci podręcznej Apps Script na Twoim koncie. Treść pracy, źródła i klucz API nie są wysyłane. Wiadomość
   przychodzi mailem na konto Google autora i służy tylko do poprawiania Przybornika
   oraz odpowiedzi, jeśli podasz adres.
 - Raz dziennie Przybornik pobiera z publicznego repozytorium na GitHubie plik z numerem
@@ -117,7 +120,10 @@ account.
 - The author only receives what you send yourself with "Send feedback": your message,
   your email address (if you give one) and technical details: toolkit version, language,
   account locale, view (sidebar or window), chosen model, browser, the last error message, and whether an API key and a sources
-  folder are set. Your thesis, sources and API key are never sent. The message arrives by
+  folder are set. If you leave "Attach the toolkit's recent errors" ticked, the list of up to 20 recent
+  errors shown before sending is added: time, function name, the message cut to 200 characters (with long
+  identifiers, addresses and emails hidden) and the place in the code. The toolkit keeps this list for at
+  most 6 hours in the Apps Script cache of your account. Your thesis, sources and API key are never sent. The message arrives by
   email in the author's Google account and is used only to improve the toolkit and to
   reply, if you left an address.
 - Once a day the toolkit downloads a file with the latest version number from the public

@@ -453,7 +453,10 @@
   function selectionChanged() {
     renderAssistantSummary();
     const excluded = assistant.sources.filter(s => !s.selected).map(s => s.id);
-    google.script.run.withFailureHandler(e => showMessage(errorText(e), 'error')).saveAssistantSelection(excluded);
+    google.script.run.withFailureHandler(e => {
+      logServerError('saveAssistantSelection', e);
+      showMessage(errorText(e), 'error');
+    }).saveAssistantSelection(excluded);
   }
 
   function selectAllSources(selected) {

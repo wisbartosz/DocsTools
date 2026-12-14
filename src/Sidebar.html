@@ -550,6 +550,11 @@
     <div class="muted small"><?= t_('feedback.hint') ?></div>
     <textarea id="feedback-message" rows="7" maxlength="5000" placeholder="<?= t_('feedback.placeholder') ?>"></textarea>
     <input id="feedback-email" type="email" placeholder="<?= t_('feedback.email') ?>" autocomplete="email">
+    <div id="feedback-errors" class="feedback-errors hidden">
+      <label><input id="feedback-errors-include" type="checkbox" checked> <?= t_('feedback.errors.include') ?></label>
+      <div class="muted small"><?= t_('feedback.errors.hint') ?></div>
+      <pre id="feedback-errors-text" class="feedback-errors-text"></pre>
+    </div>
     <div class="row buttons">
       <button id="btn-send-feedback" class="primary"><?= t_('feedback.send') ?></button>
     </div>

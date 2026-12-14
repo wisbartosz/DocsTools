@@ -6,10 +6,18 @@
         lastError: lastError,
         view: UI_MODE,
         browser: navigator.userAgent,
+        errors: $('feedback-errors-include').checked ? $('feedback-errors-text').textContent : '',
       });
       $('feedback-message').value = '';
       showMessage(t('feedback.sent'), 'ok');
     });
+  }
+
+  async function loadErrorReport() {
+    await errorLogSending;
+    const report = await call('getErrorReport');
+    $('feedback-errors-text').textContent = report || '';
+    $('feedback-errors').classList.toggle('hidden', !report);
   }
 
   function renderSettings() {
