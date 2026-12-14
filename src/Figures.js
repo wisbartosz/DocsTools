@@ -450,6 +450,10 @@ function checkFigures(options) {
       listed.forEach(function (e) {
         if (!find(ctx.captions, e.parsed, function (c) { return c.parsed; })) add('listExtra', blockItem(e.block, '', t_('fig.listExtra.detail')));
       });
+      const entries = listed.filter(function (e) { return !ctx.captions.some(function (c) { return c.block === e.block; }); });
+      listDuplicates_(ctx.captions.map(function (c) { return c.parsed; }), entries).forEach(function (e) {
+        add('listExtra', blockItem(e.block, '', t_('fig.listDuplicate.detail')));
+      });
     }
   }
 
@@ -471,6 +475,15 @@ function checkFigures(options) {
     },
     groups: groups.list(),
   };
+}
+
+function listDuplicates_(captions, entries) {
+  const same = function (a, b) { return a.kind === b.kind && a.number === b.number && sameCaptionTitle_(a.title, b.title); };
+  return entries.filter(function (e, k) {
+    const earlier = entries.slice(0, k).filter(function (other) { return same(other.parsed, e.parsed); }).length;
+    const matching = captions.filter(function (c) { return same(c, e.parsed); }).length;
+    return earlier > 0 && earlier >= matching && captions.some(function (c) { return c.kind === e.parsed.kind && c.number === e.parsed.number; });
+  });
 }
 
 function renumberSeries_(captions) {
@@ -938,11 +951,18 @@ function clearFigureList_(body, from) {
     if (!child || child.isText || child.type === 'TABLE' || headingLevel_(String(child.element.getHeading()))) return;
     const text = child.element.getText();
     const entry = text.trim() && parseCaption_(text.trim(), true) && !(typeof child.element.getPositionedImages === 'function' && child.element.getPositionedImages().length) &&
-      !child.element.findElement(DocumentApp.ElementType.INLINE_IMAGE) && !child.element.findElement(DocumentApp.ElementType.PAGE_BREAK) &&
-      !child.element.findElement(DocumentApp.ElementType.FOOTNOTE);
+      !child.element.findElement(DocumentApp.ElementType.INLINE_IMAGE);
     if (!entry && !plainEmptyParagraph_(child.element)) return;
     if (!entry && from === body.getNumChildren() - 1) return;
+    const pageBreak = entry && child.element.findElement(DocumentApp.ElementType.PAGE_BREAK);
     removeKeepingLast_(body, child.element);
+    if (pageBreak) {
+      const next = castElement_(body.getChild(from));
+      const paragraph = next && (next.type === 'PARAGRAPH' || next.type === 'LIST_ITEM') ? next.element : null;
+      const trailing = paragraph && from === body.getNumChildren() - 1 && plainEmptyParagraph_(paragraph);
+      if (!trailing && !(paragraph && !paragraph.getText().trim() && paragraph.findElement(DocumentApp.ElementType.PAGE_BREAK))) body.insertPageBreak(from);
+      return;
+    }
   }
 }
 
