@@ -561,7 +561,7 @@
       <button id="btn-enlarge" class="link" title="<?= t_('assistant.enlargeHint') ?>"><?= t_('assistant.enlarge') ?></button>
     <? } ?>
     <button id="btn-feedback" class="link"><?= t_('feedback.open') ?></button>
-    <span class="version"><?!= include_('Logo') ?><?= APP_SHORT_NAME ?> <?= APP_VERSION ?></span>
+    <span class="version"><a class="version-logo" href="<?= APP_REPO_URL ?>" target="_blank" rel="noopener" title="<?= t_('footer.repo') ?>" aria-label="<?= t_('footer.repo') ?>"><?!= include_('Logo') ?></a><a href="<?= appReleaseUrl_() ?>" target="_blank" rel="noopener" title="<?= t_('footer.release', { version: APP_VERSION }) ?>" aria-label="<?= t_('footer.release', { version: APP_VERSION }) ?>"><?= APP_SHORT_NAME ?> <?= APP_VERSION ?></a></span>
   </footer>
 
   <div id="ai-notice" class="overlay hidden">

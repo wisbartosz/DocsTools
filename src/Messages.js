@@ -951,6 +951,9 @@ const MESSAGES = {
     'update.openInstaller': 'Otwórz instalator (np. żeby przywrócić poprzednią wersję)',
     'update.checkFailed': 'Nie udało się sprawdzić aktualizacji. Spróbuj później.',
 
+    'footer.repo': 'Przybornik na GitHubie (otwiera się w nowej karcie)',
+    'footer.release': 'PDZ {version} – co nowego w tej wersji (GitHub, otwiera się w nowej karcie)',
+
     'feedback.open': 'Napisz do autora',
     'feedback.title': 'Napisz do autora',
     'feedback.hint': 'Coś nie działa albo masz pomysł? Napisz – wiadomość trafi prosto do autora Przybornika.',
@@ -1986,6 +1989,9 @@ const MESSAGES = {
     'update.installHint': 'The PDZ Installer will open. Your work and settings stay; reload the document after updating.',
     'update.openInstaller': 'Open the installer (for example to restore the previous version)',
     'update.checkFailed': 'Could not check for updates. Try again later.',
+
+    'footer.repo': 'The toolkit on GitHub (opens in a new tab)',
+    'footer.release': 'PDZ {version} – what\'s new in this version (GitHub, opens in a new tab)',
 
     'feedback.open': 'Send feedback',
     'feedback.title': 'Send feedback',

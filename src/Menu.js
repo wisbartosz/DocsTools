@@ -1,6 +1,7 @@
 const APP_SHORT_NAME = 'PDZ';
 const APP_NAME = 'Przybornik dyplomowanej Żabki';
 const APP_VERSION = '1.2.2';
+const APP_REPO_URL = 'https://github.com/wisbartosz/DocsTools';
 
 function onOpen() {
   DocumentApp.getUi()
@@ -14,6 +15,10 @@ function showSidebar() {
   template.mode = 'sidebar';
   const html = template.evaluate().setTitle(APP_NAME);
   DocumentApp.getUi().showSidebar(html);
+}
+
+function appReleaseUrl_() {
+  return APP_REPO_URL + '/releases/tag/v' + APP_VERSION;
 }
 
 function include_(name) {
