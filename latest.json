@@ -1,8 +1,8 @@
 {
-  "version": "1.2.5",
-  "tag": "v1.2.5",
+  "version": "1.2.6",
+  "tag": "v1.2.6",
   "notes": {
-    "pl": "„Napisz do autora” pokazuje i dołącza ostatnie błędy Przybornika (czas, funkcja, skrócony komunikat, miejsce w kodzie), żeby łatwiej było znaleźć przyczynę problemu.",
-    "en": "\"Send feedback\" now shows and attaches the toolkit's recent errors (time, function, shortened message, place in the code), so problems are easier to track down."
+    "pl": "Podpis tuż przy tabeli lub rycinie liczy się także z tytułem małą literą lub bez kropki po numerze, a uwaga „Bez podpisu” podpowiada, czego brakuje.",
+    "en": "A caption right next to a table or figure now counts even with a lowercase title or no dot after the number, and the \"No caption\" note says what is missing."
   }
 }
