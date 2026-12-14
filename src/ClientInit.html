@@ -181,6 +181,8 @@
 
   $('check-type').addEventListener('change', () => run(changeCheckType));
 
+  $('btn-fig-caption').addEventListener('click', () => run(() => withLoading($('btn-fig-caption'), insertFigureCaption)));
+
   $('btn-save-all-rules').addEventListener('click', () => run(saveAllRules));
 
   $('btn-reset-all-rules').addEventListener('click', () => run(resetAllRules));

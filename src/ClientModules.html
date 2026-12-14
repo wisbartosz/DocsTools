@@ -741,6 +741,30 @@
     },
   };
 
+  async function insertFigureCaption() {
+    const response = await call('insertFigureCaption');
+    hideListPreview();
+    hideRenumberPreview();
+    if (response.renumber) {
+      showMessage(t('fig.caption.renumber', { caption: response.caption }), 'warn');
+      const renumber = el('button', 'link strong', t('fig.renumber'));
+      renumber.addEventListener('click', () => run(async () => {
+        renderRenumberPreview(await call('previewFigureRenumber'));
+      }));
+      $('message').append(' ', renumber);
+    } else {
+      showMessage(t('fig.caption.done', { caption: response.caption }), 'ok');
+    }
+    try {
+      google.script.host.editor.focus();
+    } catch (e) {
+      console.warn(e);
+    }
+    if (!figures) return;
+    figures = await call('checkFigures', { type: $('check-type').value });
+    renderFigures();
+  }
+
   function hideListPreview() {
     $('fig-list').classList.add('hidden');
     $('fig-list').innerHTML = '';

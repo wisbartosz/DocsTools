@@ -42,6 +42,7 @@ function parseCaption_(text, loose) {
     labelKey: figureLabelKey_(label),
     number: number,
     numberAt: match[0].length - (match[2].length + rawSeparator.length + rawTitle.length),
+    separator: separator,
     title: title,
     sourceInline: FIG_SOURCE_KEYWORD.test(title) || FIG_SOURCE_CITATION.test(title),
   };
@@ -504,22 +505,25 @@ function renumberSeries_(captions) {
   return series;
 }
 
+function renumberStep_(state, number) {
+  const parts = numberParts_(number);
+  if (state.previous && state.previous.chapter !== parts.chapter && !parts.chapter) {
+    state.previous = parts;
+    state.previousNew = parts.n;
+    return String(number);
+  }
+  const n = state.previous && state.previous.chapter === parts.chapter ? state.previousNew + 1 : 1;
+  state.previous = parts;
+  state.previousNew = n;
+  return parts.chapter ? parts.chapter + '.' + n : String(n);
+}
+
 function renumberPlan_(input) {
   const out = { changes: [], edits: [], refCount: 0, entryCount: 0, unresolved: [], conflicts: [] };
   const series = renumberSeries_(input.captions).map(function (group) {
-    let previous = null;
-    let previousNew = 0;
+    const state = {};
     const items = group.captions.map(function (caption) {
-      const parts = numberParts_(caption.number);
-      if (previous && previous.chapter !== parts.chapter && !parts.chapter) {
-        previous = parts;
-        previousNew = parts.n;
-        return { caption: caption, assigned: caption.number };
-      }
-      const n = previous && previous.chapter === parts.chapter ? previousNew + 1 : 1;
-      previous = parts;
-      previousNew = n;
-      return { caption: caption, assigned: parts.chapter ? parts.chapter + '.' + n : String(n) };
+      return { caption: caption, assigned: renumberStep_(state, caption.number) };
     });
     const seen = {};
     const conflict = items.some(function (item) {
@@ -1002,4 +1006,275 @@ function moveAllFigureCaptions(options) {
   const objects = captionBelowObjects_(figuresContext_());
   objects.slice().sort(function (a, b) { return b.first.index - a.first.index; }).forEach(function (object) { moveCaptionAbove_(body, object); });
   return { result: checkFigures(options), moved: objects.length };
+}
+
+const FIG_BARE_CAPTION = new RegExp('^\\s*' + FIG_LABELS + '\\s*(?:nr\\.?\\s*)?' + FIG_NUMBER + '\\s*([.:\\u2013\\u2014-]?)\\s*$', 'iu');
+
+function parseBareCaption_(text) {
+  const match = FIG_BARE_CAPTION.exec(String(text || ''));
+  if (!match) return null;
+  return {
+    kind: FIG_TABLE_LABEL.test(match[1]) ? 'table' : 'figure',
+    label: match[1],
+    labelKey: figureLabelKey_(match[1]),
+    number: match[2],
+    separator: match[3],
+    title: '',
+  };
+}
+
+function mostFrequent_(values, preferred) {
+  const counts = {};
+  const order = [];
+  values.forEach(function (value) {
+    if (!Object.prototype.hasOwnProperty.call(counts, value)) {
+      counts[value] = 0;
+      order.push(value);
+    }
+    counts[value]++;
+  });
+  let best = null;
+  order.forEach(function (value) {
+    if (best === null || counts[value] > counts[best] || (counts[value] === counts[best] && value === preferred)) best = value;
+  });
+  return best;
+}
+
+function captionLabel_(captions, kind, fallback) {
+  const own = captions.filter(function (c) { return c.kind === kind; });
+  if (!own.length) return fallback;
+  const key = mostFrequent_(own.map(function (c) { return c.labelKey; }));
+  return mostFrequent_(own.filter(function (c) { return c.labelKey === key; }).map(function (c) { return c.label; }));
+}
+
+function captionSeparator_(captions) {
+  if (!captions.length) return '';
+  return mostFrequent_(captions.map(function (c) { return c.separator || ''; }), '');
+}
+
+function captionText_(label, number, separator) {
+  const tail = !separator ? '' : separator === '.' || separator === ':' ? separator : ' ' + separator;
+  return label + ' ' + number + tail + ' ';
+}
+
+function romanNumber_(text) {
+  const values = { i: 1, v: 5, x: 10, l: 50, c: 100 };
+  const digits = String(text).toLowerCase().split('').map(function (ch) { return values[ch]; });
+  return digits.reduce(function (sum, value, i) { return sum + (value < (digits[i + 1] || 0) ? -value : value); }, 0);
+}
+
+function chapterNumber_(heading) {
+  const text = String(heading || '');
+  const arabic = /^\s*(?:(?:rozdzia\S*|chapter)\s+)?(\d{1,3})(?=[\s.):]|$)/i.exec(text);
+  if (arabic) return String(Number(arabic[1]));
+  const roman = /^\s*(?:(?:rozdzia\S*|chapter)\s+([ivxlc]+)(?=[\s.):]|$)|([ivxlc]+)\.\s)/i.exec(text);
+  return roman ? String(romanNumber_(roman[1] || roman[2])) : '';
+}
+
+function captionSeries_(captions, kind, labelKey) {
+  const groups = renumberSeries_(captions).filter(function (group) { return group.kind === kind; });
+  const group = groups.filter(function (g) { return g.labelKey === null || g.labelKey === labelKey; })[0];
+  return group ? group.captions : [];
+}
+
+function figureCaptionPlan_(input) {
+  const captions = input.captions.slice().sort(function (a, b) { return a.index - b.index; });
+  const kind = input.kind;
+  const label = captionLabel_(captions, kind, input.defaults[kind]);
+  const series = captionSeries_(captions, kind, figureLabelKey_(label));
+  const before = series.filter(function (c) { return c.index < input.index; });
+  const after = series.filter(function (c) { return c.index >= input.index; });
+  const numbered = series.length ? series : captions;
+  const chaptered = numbered.filter(function (c) { return numberParts_(c.number).chapter; }).length;
+  let chapter = '';
+  if (chaptered * 2 > numbered.length) {
+    const chapterOf = function (c) { return numberParts_(c.number).chapter; };
+    const sameBefore = before.filter(function (c) { return c.section === input.section && chapterOf(c); });
+    const sameAfter = after.filter(function (c) { return c.section === input.section && chapterOf(c); });
+    const previous = before.filter(chapterOf).pop();
+    chapter = sameBefore.length ? chapterOf(sameBefore[sameBefore.length - 1])
+      : sameAfter.length ? chapterOf(sameAfter[0])
+      : input.chapter || (previous && /^\d+$/.test(chapterOf(previous)) ? String(Number(chapterOf(previous)) + 1) : '1');
+  }
+  const state = {};
+  let plain = 0;
+  before.forEach(function (c) {
+    const parts = numberParts_(renumberStep_(state, c.number));
+    if (!parts.chapter) plain = parts.n;
+  });
+  const number = renumberStep_(state, chapter ? chapter + '.1' : String(plain + 1));
+  const renumber = after.some(function (c) { return renumberStep_(state, c.number) !== c.number; });
+  const separator = captionSeparator_(captions);
+  return { kind: kind, label: label, number: number, separator: separator, text: captionText_(label, number, separator), renumber: renumber };
+}
+
+function captionTemplate_(candidates, kind, index) {
+  const pick = function (list) {
+    const above = list.filter(function (c) { return c.index < index; });
+    return above.length ? above[above.length - 1] : list.filter(function (c) { return c.index >= index; })[0] || null;
+  };
+  const sorted = candidates.slice().sort(function (a, b) { return a.index - b.index; });
+  return pick(sorted.filter(function (c) { return c.kind === kind; })) || pick(sorted);
+}
+
+function captionBlank_(element) {
+  const type = String(element.getType());
+  return (type === 'PARAGRAPH' || type === 'LIST_ITEM') && !element.getText().trim() && !hasImage_(element) &&
+    !(typeof element.getPositionedImages === 'function' && element.getPositionedImages().length);
+}
+
+function captionObjectKind_(element) {
+  const type = String(element.getType());
+  if (type === 'TABLE') return hasImage_(element) && !element.getText().trim() ? 'figure' : 'table';
+  if (type !== 'PARAGRAPH' && type !== 'LIST_ITEM') return '';
+  return hasImage_(element) || (typeof element.getPositionedImages === 'function' && element.getPositionedImages().length) ? 'figure' : '';
+}
+
+function captionNeighbourKind_(body, from, to) {
+  const scan = function (start, step) {
+    for (let i = start, gap = 0; i >= 0 && i < body.getNumChildren(); i += step) {
+      const child = body.getChild(i);
+      if (captionBlank_(child)) {
+        if (++gap > FIG_MAX_GAP) return '';
+        continue;
+      }
+      return captionObjectKind_(child);
+    }
+    return '';
+  };
+  const next = scan(to, 1);
+  if (next) return next;
+  return scan(from - 1, -1) === 'table' ? 'table' : 'figure';
+}
+
+function captionSpot_(doc, body) {
+  const cursor = doc.getCursor();
+  let element = null;
+  let atStart = false;
+  if (cursor) {
+    element = cursor.getElement();
+    try {
+      atStart = cursor.getSurroundingTextOffset() === 0;
+    } catch (e) {
+      atStart = cursor.getOffset() === 0;
+    }
+  } else {
+    const selection = doc.getSelection();
+    const first = selection ? selection.getRangeElements()[0] : null;
+    if (!first) throw userError_('fig.caption.err.noCursor');
+    element = first.getElement();
+    atStart = !first.isPartial() || first.getStartOffset() === 0;
+  }
+  while (element.getParent() && String(element.getParent().getType()) !== 'BODY_SECTION') {
+    if (/^(FOOTNOTE|FOOTNOTE_SECTION|HEADER_SECTION|FOOTER_SECTION)$/.test(String(element.getType()))) throw userError_('fig.caption.err.place');
+    element = element.getParent();
+  }
+  let index = -1;
+  try {
+    index = element.getParent() ? body.getChildIndex(element) : -1;
+  } catch (e) {
+    index = -1;
+  }
+  if (index < 0) throw userError_('fig.caption.err.place');
+  const type = String(element.getType());
+  if (type === 'TABLE') return { at: index, kind: captionObjectKind_(element) };
+  if (type !== 'PARAGRAPH' && type !== 'LIST_ITEM') throw userError_('fig.caption.err.place');
+  if (captionObjectKind_(element) && !element.getText().trim()) return { at: index, kind: 'figure' };
+  if (captionBlank_(element) && plainEmptyParagraph_(element)) return { at: index, replace: element, kind: captionNeighbourKind_(body, index, index + 1) };
+  const at = atStart ? index : index + 1;
+  return { at: at, kind: captionNeighbourKind_(body, at, at) };
+}
+
+function captionCandidates_(ctx) {
+  const headings = ctx.blocks.filter(function (block) { return block.type === 'paragraph' && block.text.trim() && headingLevel_(block.heading) === 1; });
+  const sectionOf = function (index) {
+    let section = null;
+    headings.forEach(function (heading) { if (heading.index < index) section = heading; });
+    return section;
+  };
+  const used = {};
+  ctx.lists.forEach(function (list) {
+    list.entries.forEach(function (entry) { used[entry.block.index] = true; });
+  });
+  const captions = ctx.captions.map(function (c) {
+    used[c.block.index] = true;
+    return { kind: c.parsed.kind, label: c.parsed.label, labelKey: c.parsed.labelKey, number: c.parsed.number, separator: c.parsed.separator,
+      index: c.block.index, block: c.block, parsed: c.parsed };
+  });
+  ctx.blocks.forEach(function (block) {
+    if (block.type !== 'paragraph' || used[block.index] || block.inAppendix || headingLevel_(block.heading)) return;
+    const bare = parseBareCaption_(block.text);
+    if (bare) captions.push(Object.assign(bare, { index: block.index, block: block, parsed: bare }));
+  });
+  captions.forEach(function (c) {
+    const section = sectionOf(c.index);
+    c.section = section ? section.index : -1;
+  });
+  return { captions: captions, sectionOf: sectionOf };
+}
+
+function captionCopyFormat_(source, from, target, start, end) {
+  if (from < 0 || from >= source.getText().length) return;
+  const linked = !!source.getLinkUrl(from);
+  const copy = function (value, apply) {
+    if (value !== null && value !== undefined) apply(value);
+  };
+  copy(source.isBold(from), function (v) { target.setBold(start, end, v); });
+  copy(source.isItalic(from), function (v) { target.setItalic(start, end, v); });
+  copy(source.getFontFamily(from), function (v) { target.setFontFamily(start, end, v); });
+  copy(source.getFontSize(from), function (v) { target.setFontSize(start, end, v); });
+  copy(source.getBackgroundColor(from), function (v) { target.setBackgroundColor(start, end, v); });
+  if (linked) return;
+  copy(source.isUnderline(from), function (v) { target.setUnderline(start, end, v); });
+  copy(source.getForegroundColor(from), function (v) { target.setForegroundColor(start, end, v); });
+}
+
+function insertFigureCaption() {
+  const doc = activeDoc_();
+  const body = doc.getBody();
+  const spot = captionSpot_(doc, body);
+  const candidates = captionCandidates_(figuresContext_());
+  const captions = candidates.captions;
+  const section = candidates.sectionOf(spot.at);
+  const plan = figureCaptionPlan_({
+    captions: captions,
+    kind: spot.kind,
+    index: spot.at,
+    section: section ? section.index : -1,
+    chapter: section ? chapterNumber_(section.text) : '',
+    defaults: { figure: t_('fig.caption.figure'), table: t_('fig.caption.table') },
+  });
+
+  const templates = captions.filter(function (c) {
+    const element = c.block.element;
+    return c.block.type === 'paragraph' && !c.block.image && String(element.getType()) === 'PARAGRAPH';
+  });
+  const template = captionTemplate_(templates, spot.kind, spot.at);
+  let paragraph;
+  if (spot.replace && !template && String(spot.replace.getType()) === 'PARAGRAPH') {
+    paragraph = spot.replace;
+    if (String(paragraph.getHeading()) !== 'NORMAL') paragraph.setHeading(DocumentApp.ParagraphHeading.NORMAL);
+    paragraph.setText(plan.text);
+  } else {
+    paragraph = template ? body.insertParagraph(spot.at, template.block.element.copy()) : body.insertParagraph(spot.at, '');
+    if (!template) paragraph.setHeading(DocumentApp.ParagraphHeading.NORMAL);
+    paragraph.setText(plan.text);
+    if (spot.replace) removeKeepingLast_(body, spot.replace);
+  }
+  const text = paragraph.editAsText();
+  const end = plan.text.length - 1;
+  text.setLinkUrl(0, end, null);
+  if (template) {
+    const source = template.block.element.editAsText();
+    const sourceText = source.getText();
+    const titleAt = template.parsed.title ? sourceText.indexOf(template.parsed.title, template.parsed.numberAt + template.parsed.number.length) : sourceText.length - 1;
+    captionCopyFormat_(source, Math.max(0, sourceText.search(/\S/)), text, 0, end);
+    captionCopyFormat_(source, titleAt, text, end, end);
+  }
+  try {
+    doc.setCursor(doc.newPosition(text, plan.text.length));
+  } catch (e) {
+    console.warn('Nie udalo sie ustawic kursora za podpisem: ' + e.message);
+  }
+  return { caption: plan.text.trim(), kind: plan.kind, renumber: plan.renumber };
 }
