@@ -1,8 +1,8 @@
 {
-  "version": "1.2.6",
-  "tag": "v1.2.6",
+  "version": "1.2.7",
+  "tag": "v1.2.7",
   "notes": {
-    "pl": "Podpis tuż przy tabeli lub rycinie liczy się także z tytułem małą literą lub bez kropki po numerze, a uwaga „Bez podpisu” podpowiada, czego brakuje.",
-    "en": "A caption right next to a table or figure now counts even with a lowercase title or no dot after the number, and the \"No caption\" note says what is missing."
+    "pl": "Odświeżony spis tabel i rycin zastępuje cały stary spis, także pozycje z podziałem strony lub przypisem, a kontrola pokazuje powtórzone pozycje spisu.",
+    "en": "Refreshing the list of tables and figures now replaces the whole old list, including entries with a page break or footnote, and the check reports repeated list entries."
   }
 }
