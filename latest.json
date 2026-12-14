@@ -1,8 +1,8 @@
 {
-  "version": "1.2.4",
-  "tag": "v1.2.4",
+  "version": "1.2.5",
+  "tag": "v1.2.5",
   "notes": {
-    "pl": "Po wyłączeniu „Wysyłaj do AI tekst pracy” wcześniejsze tury rozmowy z tekstem pracy nie trafiają już do Gemini.",
-    "en": "After you turn off \"Send thesis text to AI\", earlier conversation turns that contained thesis text are no longer sent to Gemini."
+    "pl": "„Napisz do autora” pokazuje i dołącza ostatnie błędy Przybornika (czas, funkcja, skrócony komunikat, miejsce w kodzie), żeby łatwiej było znaleźć przyczynę problemu.",
+    "en": "\"Send feedback\" now shows and attaches the toolkit's recent errors (time, function, shortened message, place in the code), so problems are easier to track down."
   }
 }
