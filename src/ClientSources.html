@@ -42,10 +42,50 @@
     renderAssistantStart();
   }
 
-  async function loadSources() {
+  let sourceListsRequest = null;
+
+  let sourceListsVersion = 0;
+
+  function fetchSourceLists(fresh) {
+    if (sourceListsRequest && !fresh) return sourceListsRequest;
+    const version = ++sourceListsVersion;
+    const request = call('getSourceLists', !!fresh).then(data => {
+      data.latest = version === sourceListsVersion;
+      if (data.latest && data.folderName !== settings.sourceFolderName) {
+        settings.sourceFolderName = data.folderName;
+        renderSettings();
+      }
+      return data;
+    });
+    sourceListsRequest = request;
+    const done = () => { if (sourceListsRequest === request) sourceListsRequest = null; };
+    request.then(done, done);
+    return request;
+  }
+
+  async function loadSources(fresh) {
     if (!settings.sourceFolderName) return;
-    sources = await call('listSources');
+    const data = await fetchSourceLists(fresh);
+    if (!data.latest) return data;
+    sources = data.sources;
     renderSources();
+    return data;
+  }
+
+  async function refreshSourceLists() {
+    const data = await fetchSourceLists(true);
+    if (!data.latest) return;
+    if (JSON.stringify(data.sources) !== JSON.stringify(sources)) {
+      sources = data.sources;
+      renderSources();
+    }
+    const selected = {};
+    assistant.sources.forEach(s => { selected[s.id] = s.selected; });
+    data.assistant.sources.forEach(s => { if (s.id in selected) s.selected = selected[s.id]; });
+    if (JSON.stringify(data.assistant) !== JSON.stringify(assistant)) {
+      assistant = data.assistant;
+      renderAssistant();
+    }
   }
 
   function setProgress(box, text) {
@@ -59,7 +99,7 @@
     try {
       setProgress(progress, t('sources.cleaning'));
       const cleanup = await call('cleanupSources');
-      await loadSources();
+      await loadSources(true);
       const removedNote = cleanup.removed ? ' ' + t('sources.removedNote', { count: cleanup.removed }) : '';
       const queue = sources.filter(s => TO_PROCESS.includes(s.status));
       if (!queue.length) {
@@ -82,7 +122,7 @@
         }
         renderSources();
       }
-      if (lastError) await loadSources().catch(e => console.warn(e));
+      if (lastError) await loadSources(true).catch(e => console.warn(e));
       showMessage(
         (failed ? t('sources.doneWithErrors', { count: failed }) + (lastError ? ' ' + errorText(lastError) : '') : t('sources.done')) + removedNote,
         failed ? 'error' : 'ok'

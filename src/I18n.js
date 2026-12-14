@@ -9,9 +9,9 @@ function uiLanguage_() {
   return uiLanguageCache_;
 }
 
-function savedUiLanguage_() {
+function savedUiLanguage_(props) {
   try {
-    const saved = PropertiesService.getUserProperties().getProperty(PROP.UI_LANGUAGE) || '';
+    const saved = (props || PropertiesService.getUserProperties()).getProperty(PROP.UI_LANGUAGE) || '';
     return UI_LANGUAGES.indexOf(saved) >= 0 ? saved : '';
   } catch (e) {
     console.warn('Brak dostępu do ustawień języka: ' + e.message);

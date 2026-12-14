@@ -3,8 +3,8 @@ const TITLE_PAGE_MAX_ELEMENTS = 80;
 const CHECK_MAX_ITEMS = 100;
 const FINGERPRINT_CHARS = 40;
 
-function skipTitlePage_() {
-  return docProps_().getProperty(SKIP_TITLE_PAGE_PROP) !== 'false';
+function skipTitlePage_(props) {
+  return (props || docProps_()).getProperty(SKIP_TITLE_PAGE_PROP) !== 'false';
 }
 
 function saveSkipTitlePage(skip) {

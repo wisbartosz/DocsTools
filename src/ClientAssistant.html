@@ -407,7 +407,8 @@
       return;
     }
     try {
-      assistant = await call('getAssistantSources');
+      const data = await fetchSourceLists();
+      if (data.latest) assistant = data.assistant;
     } finally {
       assistantLoaded = true;
       renderAssistant();

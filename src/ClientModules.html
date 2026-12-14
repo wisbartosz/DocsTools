@@ -961,7 +961,7 @@
       const row = el('button', 'module-row state-' + status.state + (selected ? ' selected' : ''));
       row.dataset.module = module.id;
       if (selected) row.setAttribute('aria-current', 'true');
-      row.disabled = busy;
+      row.disabled = busy && !startup;
       const badge = el('span', 'module-badge');
       if (status.state === 'fix') badge.textContent = status.fix > 99 ? '99+' : String(status.fix);
       if (status.state === 'review') badge.textContent = status.review > 99 ? '99+' : String(status.review);
@@ -1033,7 +1033,19 @@
     renderModuleError();
     if (module.data()) module.render();
     else renderFilters();
-    if (!module.data()) run(() => runModuleCheck(module));
+    if (!module.data()) startModuleCheck(module);
+  }
+
+  function startModuleCheck(module) {
+    if (!startup) {
+      run(() => runModuleCheck(module));
+      return;
+    }
+    $('btn-module-recheck').classList.add('loading');
+    startup.then(() => {
+      $('btn-module-recheck').classList.remove('loading');
+      if (currentModule === module.id && settings && !module.data()) run(() => runModuleCheck(module));
+    });
   }
 
   async function runModuleCheck(module) {
@@ -1118,6 +1130,8 @@
 
   async function changeCheckType() {
     const type = $('check-type').value;
+    await loadCheckRules();
+    $('check-type').value = type;
     const previousType = $('srule-type').value;
     const previousSections = $('srule-sections').value;
     $('srule-type').value = type;

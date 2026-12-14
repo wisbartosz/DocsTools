@@ -236,8 +236,8 @@ function estimatedPages_(state) {
   return estimate;
 }
 
-function progressCongratsOn_() {
-  return userProps_().getProperty(PROGRESS_CONGRATS_PROP) !== 'false';
+function progressCongratsOn_(props) {
+  return (props || userProps_()).getProperty(PROGRESS_CONGRATS_PROP) !== 'false';
 }
 
 function saveProgressCongrats(on) {
@@ -245,7 +245,8 @@ function saveProgressCongrats(on) {
   return getSettings();
 }
 
-function getProgress(checks) {
+function getProgress(checks, withNotice) {
+  if (withNotice && !activeDocOrNull_()) return { notice: docUnavailableError_().message };
   const today = progressToday_();
   const doc = progressItems_();
   const counted = progressCount_(doc.items);
@@ -307,7 +308,11 @@ function markProgressSeen(ids) {
 }
 
 function getProgressHistoryInfo() {
-  const history = progressReadJson_(docProps_(), PROGRESS_HISTORY_PROP) || [];
+  return progressHistoryInfo_(docProps_());
+}
+
+function progressHistoryInfo_(props) {
+  const history = progressReadJson_(props, PROGRESS_HISTORY_PROP) || [];
   return { days: history.length, since: history.length ? history[0][0] : null };
 }
 

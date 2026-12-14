@@ -71,10 +71,14 @@ const ASSISTANT_RESPONSE_SCHEMA = {
 };
 
 function getAssistantSources() {
+  return assistantSources_(getReadySources_(true));
+}
+
+function assistantSources_(ready) {
   const excluded = readExcludedSources_();
   return {
     warnChars: ASSISTANT_WARN_CHARS,
-    sources: getReadySources_(true).map(function (s) {
+    sources: ready.map(function (s) {
       return { id: s.id, name: s.name, chars: s.chars, pages: s.pages, selected: excluded.indexOf(s.id) < 0 };
     }),
   };

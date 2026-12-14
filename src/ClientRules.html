@@ -107,21 +107,27 @@
     setRulesDefault('format', data.isDefault);
   }
 
+  const RULE_LOADERS = { format: loadFormatRules, structure: loadStructureRules, bibliography: loadBibliographyRules, style: loadStyleRules, editorial: loadEditorialRules };
+
+  const rulesLoading = {};
+
   function loadCheckRules() {
-    const loaders = { format: loadFormatRules, structure: loadStructureRules, bibliography: loadBibliographyRules, style: loadStyleRules, editorial: loadEditorialRules };
-    return Promise.all(Object.keys(loaders).filter(key => !loadedRules.has(key))
-      .map(key => loaders[key]().then(() => loadedRules.add(key))));
+    return Promise.all(Object.keys(RULE_LOADERS).filter(key => !loadedRules.has(key)).map(key => {
+      if (!rulesLoading[key]) {
+        rulesLoading[key] = RULE_LOADERS[key]()
+          .then(() => { loadedRules.add(key); })
+          .finally(() => { delete rulesLoading[key]; });
+      }
+      return rulesLoading[key];
+    }));
   }
 
   function openRules(pane) {
     showCheckView('rules');
     showRulesPane(pane || document.querySelector('#check-rules .segment.active').dataset.pane);
-    if (busy || !$('rules-dirty').classList.contains('hidden')) {
-      loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
-      return;
-    }
     if (rulesReload) return;
-    loadedRules.clear();
+    if (!busy && $('rules-dirty').classList.contains('hidden')) loadedRules.clear();
+    else if (Object.keys(RULE_LOADERS).every(key => loadedRules.has(key))) return;
     const fields = [...document.querySelectorAll('#check-rules input, #check-rules select, #check-rules textarea, #check-rules button')]
       .filter(field => !field.disabled);
     fields.forEach(field => { field.disabled = true; });
@@ -194,6 +200,7 @@
   }
 
   async function saveAllRules() {
+    await loadCheckRules();
     closePartEditor();
     renderParts();
     const saved = await call('saveRequirementRules', {
@@ -219,6 +226,7 @@
   }
 
   async function resetAllRules() {
+    await loadCheckRules();
     setRulesDirty(true);
     await resetStructureRules();
     await resetBibliographyRules();

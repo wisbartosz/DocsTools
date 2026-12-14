@@ -200,8 +200,8 @@ function currentStructureRules_(type) {
   return readStructureRules_() || defaultStructureRules_(type || savedStructureType_());
 }
 
-function savedStructureType_() {
-  return docProps_().getProperty(STRUCTURE_TYPE_PROP) || 'review';
+function savedStructureType_(props) {
+  return (props || docProps_()).getProperty(STRUCTURE_TYPE_PROP) || 'review';
 }
 
 function defaultStructureRules_(type) {
@@ -238,8 +238,8 @@ function saveStructureType(type, sections) {
   return kind;
 }
 
-function readStructureRules_() {
-  return readRulesProp_(STRUCTURE_RULES_PROP, normalizeStructureRules_);
+function readStructureRules_(props) {
+  return readRulesProp_(STRUCTURE_RULES_PROP, normalizeStructureRules_, props);
 }
 
 function checkStructure(options) {

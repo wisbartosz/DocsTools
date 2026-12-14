@@ -2,12 +2,16 @@
 
   let progressRequest = 0;
 
-  async function loadProgress(checks, loud) {
+  async function loadProgress(checks, loud, notice) {
     const request = ++progressRequest;
     $('progress-card').classList.add('refreshing');
     try {
-      const data = await call('getProgress', checks || null);
+      const data = await call('getProgress', checks || null, !!notice);
       if (request !== progressRequest) return;
+      if (data.notice) {
+        showMessage(data.notice, 'warn');
+        return;
+      }
       progress = data;
       renderProgress();
       if (data.toast) showProgressToast(data.toast);

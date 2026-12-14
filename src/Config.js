@@ -4,6 +4,7 @@ const PROP = {
   AI_NOTICE: 'aiNoticeAccepted',
   UI_LANGUAGE: 'uiLanguage',
   SOURCE_FOLDER: 'sourceFolderId',
+  SOURCE_FOLDER_NAME: 'sourceFolderName',
   DATA_FOLDER: 'dataFolderId',
   FALLBACK: 'geminiFallback',
   AI_ENABLED: 'aiEnabled',
@@ -18,32 +19,69 @@ function docProps_() {
   return PropertiesService.getDocumentProperties();
 }
 
-function getSettings() {
-  const folderId = docProps_().getProperty(PROP.SOURCE_FOLDER) || '';
-  let folderName = null;
-  if (folderId) {
-    try {
-      folderName = DriveApp.getFolderById(folderId).getName();
-    } catch (e) {
-      folderName = null;
-    }
-  }
+function propsSnapshot_(props) {
+  const values = props.getProperties();
   return {
-    hasApiKey: !!userProps_().getProperty(PROP.API_KEY),
-    model: userProps_().getProperty(PROP.MODEL) || '',
-    fallback: userProps_().getProperty(PROP.FALLBACK) !== 'false',
-    aiNoticeAccepted: userProps_().getProperty(PROP.AI_NOTICE) === 'true',
-    aiEnabled: aiEnabled_(),
-    aiThesis: aiThesisSetting_(),
-    progressCongrats: progressCongratsOn_(),
-    chatHistory: chatHistoryOn_(),
-    chatArchive: chatArchiveOn_(),
-    progressHistory: getProgressHistoryInfo(),
-    uiLanguageSetting: savedUiLanguage_(),
+    getProperty: function (key) {
+      return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
+    },
+  };
+}
+
+function getSettings() {
+  const user = propsSnapshot_(userProps_());
+  const doc = propsSnapshot_(docProps_());
+  const folderId = doc.getProperty(PROP.SOURCE_FOLDER) || '';
+  const structure = readStructureRules_(doc);
+  return {
+    hasApiKey: !!user.getProperty(PROP.API_KEY),
+    model: user.getProperty(PROP.MODEL) || '',
+    fallback: user.getProperty(PROP.FALLBACK) !== 'false',
+    aiNoticeAccepted: user.getProperty(PROP.AI_NOTICE) === 'true',
+    aiEnabled: aiEnabled_(user),
+    aiThesis: aiThesisSetting_(user),
+    progressCongrats: progressCongratsOn_(user),
+    chatHistory: chatHistoryOn_(user),
+    chatArchive: chatArchiveOn_(user),
+    progressHistory: progressHistoryInfo_(doc),
+    uiLanguageSetting: savedUiLanguage_(user),
     updateUrl: updateUrl_(),
     sourceFolderId: folderId,
-    sourceFolderName: folderName,
+    sourceFolderName: folderId ? sourceFolderName_(folderId, doc) : null,
+    structureType: structure ? structure.type : normalizeStructureRules_({ type: savedStructureType_(doc) }).type,
+    skipTitlePage: skipTitlePage_(doc),
   };
+}
+
+function sourceFolderName_(folderId, props) {
+  const stored = storedFolderName_(folderId, props);
+  if (stored !== null) return stored;
+  try {
+    const name = DriveApp.getFolderById(folderId).getName();
+    rememberFolderName_(folderId, name);
+    return name;
+  } catch (e) {
+    return null;
+  }
+}
+
+function storedFolderName_(folderId, props) {
+  try {
+    const saved = JSON.parse((props || docProps_()).getProperty(PROP.SOURCE_FOLDER_NAME) || 'null');
+    return saved && saved.id === folderId && typeof saved.name === 'string' ? saved.name : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function rememberFolderName_(folderId, name) {
+  const props = docProps_();
+  const value = JSON.stringify({ id: folderId, name: name });
+  if (props.getProperty(PROP.SOURCE_FOLDER_NAME) !== value) props.setProperty(PROP.SOURCE_FOLDER_NAME, value);
+}
+
+function forgetFolderName_(folderId) {
+  if (storedFolderName_(folderId) !== null) docProps_().deleteProperty(PROP.SOURCE_FOLDER_NAME);
 }
 
 function saveApiKey(key) {
@@ -79,12 +117,12 @@ function saveAiSettings(enabled, thesis) {
   return getSettings();
 }
 
-function aiEnabled_() {
-  return userProps_().getProperty(PROP.AI_ENABLED) !== 'false';
+function aiEnabled_(props) {
+  return (props || userProps_()).getProperty(PROP.AI_ENABLED) !== 'false';
 }
 
-function aiThesisSetting_() {
-  return userProps_().getProperty(PROP.AI_THESIS) !== 'false';
+function aiThesisSetting_(props) {
+  return (props || userProps_()).getProperty(PROP.AI_THESIS) !== 'false';
 }
 
 function requireAi_() {
@@ -99,10 +137,9 @@ function requireThesisAi_() {
 function saveSourceFolder(input) {
   const id = parseDriveId_(input);
   if (!id) throw userError_('err.folderInvalid');
-  let folder;
+  let name;
   try {
-    folder = DriveApp.getFolderById(id);
-    folder.getName();
+    name = DriveApp.getFolderById(id).getName();
   } catch (e) {
     throw userError_('err.folderNotFound');
   }
@@ -111,6 +148,8 @@ function saveSourceFolder(input) {
     props.setProperty(PROP.SOURCE_FOLDER, id);
     props.deleteProperty(PROP.DATA_FOLDER);
   }
+  rememberFolderName_(id, name);
+  forgetSourceListing_(id);
   return getSettings();
 }
 
@@ -139,8 +178,8 @@ function parseDriveId_(input) {
   return /^[A-Za-z0-9_-]{10,}$/.test(text) ? text : null;
 }
 
-function readRulesProp_(prop, normalize) {
-  const raw = docProps_().getProperty(prop);
+function readRulesProp_(prop, normalize, props) {
+  const raw = (props || docProps_()).getProperty(prop);
   if (!raw) return null;
   try {
     return normalize(JSON.parse(raw));

@@ -14,12 +14,12 @@ const CHAT_MODES = ['sources', 'gemini', 'search'];
 const CHAT_SEARCH_HITS = 5;
 const CHAT_THREAD_BYTES = 250000;
 
-function chatHistoryOn_() {
-  return userProps_().getProperty(CHAT_KEY.ON) !== 'false';
+function chatHistoryOn_(props) {
+  return (props || userProps_()).getProperty(CHAT_KEY.ON) !== 'false';
 }
 
-function chatArchiveOn_() {
-  return userProps_().getProperty(CHAT_KEY.ARCHIVE) !== 'false';
+function chatArchiveOn_(props) {
+  return (props || userProps_()).getProperty(CHAT_KEY.ARCHIVE) !== 'false';
 }
 
 function saveChatSettings(history, archive) {

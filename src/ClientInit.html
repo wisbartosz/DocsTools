@@ -6,7 +6,7 @@
 
   $('btn-refresh').addEventListener('click', () => run(async () => {
     try {
-      await loadSources();
+      await loadSources(true);
     } finally {
       await loadAssistant();
     }
@@ -26,7 +26,7 @@
     $('folder-editor').classList.add('hidden');
     showMessage(t('settings.folder.saved', { name: settings.sourceFolderName }), 'ok');
     try {
-      await loadSources();
+      await loadSources(true);
     } finally {
       await loadAssistant();
     }
@@ -303,25 +303,24 @@
     switchTab('assistant');
   }
 
-  run(async () => {
+  startup = run(async () => {
     settings = await call('getSettings');
     $('language-select').value = settings.uiLanguageSetting || '';
     $('link-installer').href = settings.updateUrl;
+    $('check-type').value = settings.structureType;
+    $('skip-title-page').checked = settings.skipTitlePage;
     checkForUpdate(false);
     renderSettings();
-    await loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
-  }).then(() => {
+  });
+
+  startup.then(() => {
+    startup = null;
     if (!settings) return;
-    call('getDocumentNotice')
-      .then(notice => {
-        if (notice) showMessage(notice, 'warn');
-        else loadProgress();
-      })
-      .catch(e => {
-        console.warn(e);
-        loadProgress();
-      });
-    return Promise.all([loadSources(), loadModels(), loadAssistant()]).catch(e => showMessage(errorText(e), 'error'));
+    loadCheckRules().catch(e => showMessage(errorText(e), 'error'));
+    loadProgress(null, false, true);
+    return Promise.all([loadSources(), loadModels(), loadAssistant()])
+      .then(([listed]) => { if (listed && listed.cached) return refreshSourceLists(); })
+      .catch(e => showMessage(errorText(e), 'error'));
   });
 
   renderOverview();
