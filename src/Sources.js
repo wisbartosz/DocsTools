@@ -42,10 +42,6 @@ function getSourceLists(fresh) {
 function sourceListing_(fresh) {
   const folderId = getSourceFolderId_();
   const key = SOURCE_LIST_CACHE_PREFIX + folderId;
-  if (!fresh) {
-    const cached = sourceListCacheRead_(key);
-    if (cached) return { folderName: cached.folderName, files: cached.files, cached: true };
-  }
   let folder;
   let folderName;
   try {
@@ -58,10 +54,14 @@ function sourceListing_(fresh) {
     return null;
   }
   rememberFolderName_(folderId, folderName);
+  if (!fresh) {
+    const cached = sourceListCacheRead_(key);
+    if (cached) return { folderName: folderName, files: cached.files, cached: true };
+  }
   const found = [];
   collectFiles_(folder, found);
   const files = found.map(sourceRecord_);
-  sourceListCacheWrite_(key, { folderName: folderName, files: files });
+  sourceListCacheWrite_(key, { files: files });
   return { folderName: folderName, files: files, cached: false };
 }
 
